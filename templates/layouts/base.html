@@ -1,0 +1,181 @@
+{% from 'partials/ui.html' import avatar with context %}
+{% set ep = request.endpoint %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0A6FB5">
+    <title>{% block title %}{% endblock %} | {{ HOSPITAL.name }}</title>
+    {# Pick the theme before the page paints: the saved choice, otherwise the device's theme. #}
+    <script>
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem('theme'); } catch (e) {}
+            if (theme !== 'light' && theme !== 'dark') {
+                theme = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fonts/fonts.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='common/theme.css') }}">
+    {% block page_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    {% include 'partials/toasts.html' %}
+
+    {# Emergency strip: hotline and location (opens Google Maps). #}
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <a class="tb-item tb-hotline" href="tel:{{ HOSPITAL.hotline }}">
+                <span class="pulse-dot"></span><i class="fas fa-phone-alt"></i>
+                <span class="d-none d-sm-inline">الخط الساخن</span> <strong>{{ HOSPITAL.hotline }}</strong>
+            </a>
+            <a class="tb-item tb-location" href="{{ HOSPITAL.maps_url }}" target="_blank" rel="noopener"
+               title="افتح الموقع على خرائط جوجل">
+                <i class="fas fa-map-marker-alt"></i> {{ HOSPITAL.branch }}
+                <span class="tb-map-hint d-none d-md-inline">افتح الخريطة <i class="fas fa-external-link-alt"></i></span>
+            </a>
+            <span class="tb-item tb-muted d-none d-lg-inline"><i class="far fa-calendar-check"></i> {{ HOSPITAL.clinic_hours }}</span>
+            <span class="tb-item tb-er d-none d-md-inline"><i class="fas fa-ambulance"></i> الطوارئ 24 ساعة</span>
+        </div>
+    </div>
+
+    <header class="site-header" id="siteHeader">
+        <nav class="container nav-inner" aria-label="القائمة الرئيسية">
+            <a class="brand" href="{{ url_for('landing') }}">
+                <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="42" height="42">
+                <span class="brand-text"><strong>{{ HOSPITAL.short_name }}</strong><small>{{ HOSPITAL.branch }}</small></span>
+            </a>
+
+            <div class="nav-links collapse" id="mainNav">
+                <a href="{{ url_for('landing') }}" class="{{ 'active' if ep == 'landing' }}">الرئيسية</a>
+                <a href="{{ url_for('departments') }}" class="{{ 'active' if ep in ('departments', 'department') }}">الأقسام</a>
+                <a href="{{ url_for('doctors') }}" class="{{ 'active' if ep in ('doctors', 'doctor_profile', 'book') }}">الأطباء</a>
+                <a href="{{ url_for('about') }}" class="{{ 'active' if ep == 'about' }}">من نحن</a>
+                {% if not current_user %}
+                    <div class="nav-links-auth d-lg-none">
+                        <a href="{{ url_for('login') }}" class="btn btn-ghost">دخول</a>
+                        <a href="{{ url_for('register') }}" class="btn btn-primary">حساب جديد</a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="nav-tools">
+                <div class="clock" id="clock" title="توقيت الإسكندرية">
+                    <i class="far fa-clock"></i>
+                    <span class="clock-time" id="clockTime">--:--</span>
+                    <span class="clock-date d-none d-xl-inline" id="clockDate"></span>
+                </div>
+                <button type="button" class="icon-btn" id="themeToggle" aria-label="تبديل الوضع الليلي والنهاري" title="الوضع الليلي / النهاري">
+                    <i class="fas fa-moon"></i>
+                </button>
+                {% if current_user %}
+                    <div class="dropdown">
+                        <button class="user-chip" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="حسابي">
+                            {{ avatar(current_user.full_name, 'sm') }}
+                            <span class="d-none d-md-inline">{{ current_user.full_name|short_name }}</span>
+                            <i class="fas fa-chevron-down small"></i>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-start">
+                            <div class="dd-head">
+                                <strong>{{ current_user.full_name }}</strong>
+                                <small>{{ {'admin': 'مدير النظام', 'doctor': 'طبيب', 'patient': 'مريض'}[current_user.role] }}</small>
+                            </div>
+                            <a class="dropdown-item" href="{{ url_for('patient_home') if current_user.role == 'patient' else (url_for('doctor_dashboard') if current_user.role == 'doctor' else url_for('admin_dashboard')) }}"><i class="fas fa-th-large"></i> لوحتي</a>
+                            <a class="dropdown-item" href="{{ url_for('profile') }}"><i class="far fa-user"></i> حسابي</a>
+                            <form method="post" action="{{ url_for('logout') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="dropdown-item text-danger" type="submit"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</button>
+                            </form>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-ghost btn-sm d-none d-lg-inline-flex">دخول</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm d-none d-lg-inline-flex">احجز الآن</a>
+                {% endif %}
+                <button class="icon-btn nav-burger d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="القائمة">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </nav>
+
+        {# Role pages: one scrollable row of tabs under the main navbar. #}
+        {% if current_user %}
+            {% if current_user.role == 'admin' %}
+                {% set tabs = [('admin_dashboard', 'fa-chart-pie', 'لوحة التحكم', ['admin_dashboard']),
+                               ('admin_departments', 'fa-hospital', 'الأقسام', ['admin_departments', 'admin_department_edit']),
+                               ('admin_doctors', 'fa-user-md', 'الأطباء', ['admin_doctors', 'admin_doctor_edit']),
+                               ('admin_patients', 'fa-users', 'المرضى', ['admin_patients', 'patient_file']),
+                               ('admin_appointments', 'fa-calendar-check', 'الحجوزات', ['admin_appointments']),
+                               ('admin_medical', 'fa-vials', 'العمليات والتحاليل', ['admin_medical']),
+                               ('admin_feedback', 'fa-star', 'التقييمات', ['admin_feedback']),
+                               ('profile', 'fa-user-cog', 'حسابي', ['profile'])] %}
+            {% elif current_user.role == 'doctor' %}
+                {% set tabs = [('doctor_dashboard', 'fa-calendar-day', 'مواعيدي', ['doctor_dashboard', 'patient_file']),
+                               ('doctors', 'fa-user-md', 'زملائي', ['doctors']),
+                               ('profile', 'fa-user-cog', 'حسابي', ['profile'])] %}
+            {% else %}
+                {% set tabs = [('patient_home', 'fa-home', 'الرئيسية', ['patient_home']),
+                               ('departments', 'fa-calendar-plus', 'احجز موعد', ['departments', 'department', 'book']),
+                               ('my_appointments', 'fa-calendar-check', 'مواعيدي', ['my_appointments']),
+                               ('my_file', 'fa-file-medical', 'ملفي الطبي', ['my_file']),
+                               ('feedback', 'fa-star', 'رأيك', ['feedback']),
+                               ('profile', 'fa-user-cog', 'حسابي', ['profile'])] %}
+            {% endif %}
+            <div class="workbar">
+                <div class="container workbar-inner">
+                    {% for endpoint, icon, label, group in tabs %}
+                        <a href="{{ url_for(endpoint) }}" class="{{ 'active' if ep in group }}"><i class="fas {{ icon }}"></i> {{ label }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </header>
+
+    <main class="site-main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <a class="brand" href="{{ url_for('landing') }}">
+                        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="40" height="40">
+                        <span class="brand-text"><strong>{{ HOSPITAL.name }}</strong><small>{{ HOSPITAL.branch }}</small></span>
+                    </a>
+                    <p class="footer-about">منصة إلكترونية بتنظّم بيانات المرضى والأطباء والأقسام، وبتخليك تحجز كشفك من البيت من غير طوابير.</p>
+                </div>
+                <div>
+                    <h6>روابط سريعة</h6>
+                    <a href="{{ url_for('departments') }}">الأقسام الطبية</a>
+                    <a href="{{ url_for('doctors') }}">ابحث عن طبيب</a>
+                    <a href="{{ url_for('about') }}">من نحن</a>
+                    {% if not current_user %}<a href="{{ url_for('register') }}">إنشاء حساب</a>{% endif %}
+                </div>
+                <div>
+                    <h6>تواصل معنا</h6>
+                    <a href="tel:{{ HOSPITAL.hotline }}"><i class="fas fa-phone-alt"></i> الخط الساخن {{ HOSPITAL.hotline }}</a>
+                    <a href="{{ HOSPITAL.maps_url }}" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> {{ HOSPITAL.address }}</a>
+                    <span><i class="far fa-clock"></i> {{ HOSPITAL.clinic_hours }}</span>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© {{ today[:4] }} {{ HOSPITAL.name }} — {{ HOSPITAL.branch }}</span>
+                <span>صحتك أمانة عندنا <i class="fas fa-heart"></i></span>
+            </div>
+        </div>
+    </footer>
+
+    {% include 'partials/confirm_modal.html' %}
+    <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='common/app.js') }}"></script>
+    {% block page_js %}{% endblock %}
+</body>
+</html>

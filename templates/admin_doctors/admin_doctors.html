@@ -1,0 +1,104 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, avatar, empty with context %}
+{% block title %}إدارة الأطباء{% endblock %}
+{% block page_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin_departments/admin_departments.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin_doctors/admin_doctors.css') }}">
+{% endblock %}
+
+{% block content %}
+{{ page_head('الأطباء', 'كل طبيب تابع لقسم، وبيقدر يدخل بإيميله وكلمة المرور اللي بتحددها.', 'fa-user-md') }}
+
+<section class="section-sm">
+    <div class="container adm-grid">
+        <div class="card-x">
+            <div class="card-title-x">
+                <h2><i class="fas fa-list"></i> الأطباء <span class="chip">{{ doctors|length }}</span></h2>
+                <div class="input-icon filter-box">
+                    <i class="fas fa-search"></i>
+                    <input type="search" class="form-control form-control-sm" id="docFilter" placeholder="فلتر…" aria-label="فلتر الأطباء">
+                </div>
+            </div>
+            {% if doctors %}
+                <div class="table-wrap">
+                    <table class="table-x" id="docTable">
+                        <thead><tr><th>الطبيب</th><th>القسم</th><th>التواصل</th><th></th></tr></thead>
+                        <tbody>
+                            {% for d in doctors %}
+                                <tr class="{{ 'editing' if editing and editing.id == d.id }}" data-name="{{ d.full_name }} {{ d.specialization }} {{ d.department_name }}">
+                                    <td><div class="person">{{ avatar(d.full_name, 'md') }}<div><strong>{{ d.full_name }}</strong><small>{{ d.specialization }}</small></div></div></td>
+                                    <td><span class="chip"><i class="fas {{ d.department_icon or 'fa-hospital' }}"></i> {{ d.department_name or '—' }}</span></td>
+                                    <td><small class="d-block" dir="ltr">{{ d.email }}</small><small class="muted">{{ d.phone }}</small></td>
+                                    <td>
+                                        <div class="row-actions">
+                                            <a class="btn btn-ghost btn-sm btn-icon" href="{{ url_for('doctor_profile', doctor_id=d.id) }}" title="صفحة الطبيب" aria-label="صفحة الطبيب"><i class="far fa-eye"></i></a>
+                                            <a class="btn btn-soft btn-sm btn-icon" href="{{ url_for('admin_doctors', edit=d.id) }}#form" title="تعديل" aria-label="تعديل"><i class="fas fa-pen"></i></a>
+                                            <form method="post" action="{{ url_for('admin_user_delete', user_id=d.id) }}" data-confirm="حذف {{ d.full_name }}؟ هتتمسح معاه كل حجوزاته." data-confirm-label="حذف الطبيب">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button class="btn btn-danger-soft btn-sm btn-icon" type="submit" title="حذف" aria-label="حذف"><i class="far fa-trash-alt"></i></button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                {{ empty('fa-user-md', 'مفيش أطباء', 'ضيف أول طبيب من الفورم.') }}
+            {% endif %}
+        </div>
+
+        <form class="card-x adm-form" id="form" method="post" data-validate
+              action="{{ url_for('admin_doctor_edit', doctor_id=editing.id) if editing else url_for('admin_doctors') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="card-title-x"><h2><i class="fas {{ 'fa-user-edit' if editing else 'fa-user-plus' }}"></i> {{ 'تعديل ' ~ editing.full_name if editing else 'إضافة طبيب' }}</h2></div>
+            {% if not departments %}
+                <p class="no-dept"><i class="fas fa-info-circle"></i> ضيف قسم الأول من <a href="{{ url_for('admin_departments') }}">صفحة الأقسام</a>.</p>
+            {% endif %}
+            <div class="row g-3">
+                <div class="col-12" data-field>
+                    <label class="form-label" for="full_name">الاسم</label>
+                    <input class="form-control" id="full_name" name="full_name" value="{{ form.full_name }}" required minlength="3" maxlength="80" placeholder="د. الاسم">
+                </div>
+                <div class="col-12" data-field>
+                    <label class="form-label" for="department_id">القسم</label>
+                    <select class="form-select" id="department_id" name="department_id" required>
+                        <option value="">اختار القسم…</option>
+                        {% for d in departments %}
+                            <option value="{{ d.id }}" {{ 'selected' if form.department_id|string == d.id|string }}>{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12" data-field>
+                    <label class="form-label" for="specialization">التخصص</label>
+                    <input class="form-control" id="specialization" name="specialization" value="{{ form.specialization }}" required minlength="3" maxlength="80" placeholder="مثلًا: استشاري أمراض القلب">
+                </div>
+                <div class="col-sm-6 col-lg-12" data-field>
+                    <label class="form-label" for="email">البريد الإلكتروني</label>
+                    <input type="email" class="form-control" id="email" name="email" value="{{ form.email }}" required dir="ltr">
+                </div>
+                <div class="col-sm-6 col-lg-12" data-field>
+                    <label class="form-label" for="phone">الموبايل</label>
+                    <input type="tel" class="form-control" id="phone" name="phone" value="{{ form.phone }}" required pattern="01[0-9]{9}" maxlength="11" dir="ltr" data-msg="11 رقم ويبدأ بـ 01.">
+                </div>
+                <div class="col-12" data-field>
+                    <label class="form-label" for="bio">نبذة <span class="opt">(اختياري)</span></label>
+                    <textarea class="form-control" id="bio" name="bio" rows="3" maxlength="500">{{ form.bio }}</textarea>
+                </div>
+                <div class="col-12" data-field>
+                    <label class="form-label" for="password">كلمة المرور {% if editing %}<span class="opt">(سيبها فاضية لو مش هتغيّرها)</span>{% endif %}</label>
+                    <div class="pw-wrap">
+                        <input type="password" class="form-control" id="password" name="password" minlength="6" {{ 'required' if not editing }} autocomplete="new-password" data-msg="6 حروف أو أرقام على الأقل.">
+                        <button type="button" class="pw-toggle" data-toggle-password="password" aria-label="إظهار كلمة المرور"><i class="far fa-eye"></i></button>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary w-100 mt-4" type="submit"><i class="fas fa-save"></i> {{ 'حفظ التعديلات' if editing else 'إضافة الطبيب' }}</button>
+            {% if editing %}<a href="{{ url_for('admin_doctors') }}" class="btn btn-ghost w-100 mt-2">إلغاء التعديل</a>{% endif %}
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='admin_doctors/admin_doctors.js') }}"></script>{% endblock %}

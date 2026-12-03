@@ -1,0 +1,79 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import avatar with context %}
+{% block title %}الرئيسية{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='patient_home/patient_home.css') }}">{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+    <div class="container">
+        <div class="ph-hero">
+            <div>
+                <span class="ph-greet" id="greeting">أهلاً</span>
+                <h1>{{ current_user.full_name }}</h1>
+                <p>نتمنالك دوام الصحة. محتاج تحجز كشف النهارده؟</p>
+                <a href="{{ url_for('departments') }}" class="btn btn-light-x"><i class="far fa-calendar-plus"></i> احجز موعد جديد</a>
+            </div>
+            <div class="ph-next">
+                {% if next_appointment %}
+                    {% set a = next_appointment %}
+                    <small><i class="fas fa-bell"></i> موعدك الجاي</small>
+                    <strong>{{ a.appointment_date|day_name }} · {{ a.appointment_time|time_label }}</strong>
+                    <span>{{ a.doctor_name }} — {{ a.department_name }}</span>
+                    <span>{{ a.appointment_date|nice_date }}</span>
+                    <a href="{{ url_for('my_appointments') }}">كل مواعيدي <i class="fas fa-arrow-left"></i></a>
+                {% else %}
+                    <small><i class="far fa-calendar"></i> موعدك الجاي</small>
+                    <strong>مفيش مواعيد قريبة</strong>
+                    <span>احجز كشفك في أقل من دقيقة.</span>
+                {% endif %}
+            </div>
+        </div>
+
+        {# The three choices after login (from the flowchart): departments, doctors, appointments. #}
+        <div class="ph-tiles">
+            <a class="ph-tile" href="{{ url_for('departments') }}">
+                <span class="stat-icon i-blue"><i class="fas fa-hospital"></i></span>
+                <div><h2>الأقسام الطبية</h2><p>{{ departments|length }} قسم متاح للحجز</p></div>
+                <i class="fas fa-arrow-left go"></i>
+            </a>
+            <a class="ph-tile" href="{{ url_for('doctors') }}">
+                <span class="stat-icon i-mint"><i class="fas fa-user-md"></i></span>
+                <div><h2>الأطباء المتاحين</h2><p>ابحث بالاسم أو التخصص</p></div>
+                <i class="fas fa-arrow-left go"></i>
+            </a>
+            <a class="ph-tile" href="{{ url_for('my_appointments') }}">
+                <span class="stat-icon i-violet"><i class="far fa-calendar-check"></i></span>
+                <div><h2>مواعيدي</h2><p>{{ counts.booked }} حجز قائم</p></div>
+                <i class="fas fa-arrow-left go"></i>
+            </a>
+        </div>
+
+        <div class="stat-grid mt-4">
+            <div class="stat"><span class="stat-icon i-blue"><i class="far fa-calendar-alt"></i></span><div><strong>{{ counts.booked }}</strong><span>حجوزات قائمة</span></div></div>
+            <div class="stat"><span class="stat-icon i-mint"><i class="fas fa-stethoscope"></i></span><div><strong>{{ counts.visits }}</strong><span>زيارات تمت</span></div></div>
+            <a class="stat" href="{{ url_for('my_file') }}#tests"><span class="stat-icon i-amber"><i class="fas fa-vial"></i></span><div><strong>{{ counts.tests }}</strong><span>نتايج تحاليل جاهزة</span></div></a>
+            <a class="stat" href="{{ url_for('my_file') }}#operations"><span class="stat-icon i-coral"><i class="fas fa-procedures"></i></span><div><strong>{{ counts.operations }}</strong><span>عمليات مجدولة</span></div></a>
+        </div>
+
+        <div class="card-x mt-4">
+            <div class="card-title-x">
+                <h2><i class="fas fa-th-large"></i> احجز حسب القسم</h2>
+                <a href="{{ url_for('departments') }}" class="btn btn-ghost btn-sm">كل الأقسام</a>
+            </div>
+            <div class="ph-depts">
+                {% for d in departments %}
+                    <a href="{{ url_for('department', department_id=d.id) }}"><i class="fas {{ d.icon }}"></i><span>{{ d.name }}</span></a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="ph-help card-x">
+            <i class="fas fa-ambulance"></i>
+            <div><strong>حالة طارئة؟</strong><span>ما تستناش حجز — كلّم الخط الساخن فورًا.</span></div>
+            <a class="btn btn-emergency" href="tel:{{ HOSPITAL.hotline }}"><i class="fas fa-phone-alt"></i> {{ HOSPITAL.hotline }}</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='patient_home/patient_home.js') }}"></script>{% endblock %}

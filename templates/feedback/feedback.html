@@ -1,0 +1,52 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, stars, avatar with context %}
+{% block title %}قيّم خدماتنا{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='feedback/feedback.css') }}">{% endblock %}
+
+{% block content %}
+{{ page_head('رأيك يهمنا', 'قيّم تجربتك مع النظام والمستشفى، وملاحظاتك بتساعدنا نتحسّن.', 'fa-star') }}
+
+<section class="section-sm">
+    <div class="container fb-grid">
+        <form class="card-x" method="post" data-validate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <h2 class="fb-title">{{ 'عدّل تقييمك' if mine and mine.id else 'تقييمك' }}</h2>
+            <div class="star-input" data-field>
+                {% for n in range(5, 0, -1) %}
+                    <input type="radio" name="rating" id="r{{ n }}" value="{{ n }}" {{ 'checked' if mine and mine.rating == n }} {{ 'required' if n == 5 }} data-msg="اختار عدد النجوم.">
+                    <label for="r{{ n }}" title="{{ n }} من 5"><i class="fas fa-star"></i></label>
+                {% endfor %}
+            </div>
+            <p class="star-hint" id="starHint">اضغط على النجوم</p>
+            <div class="mb-3" data-field>
+                <label class="form-label" for="comment">تعليقك</label>
+                <textarea class="form-control" id="comment" name="comment" rows="5" maxlength="500" minlength="5" required data-counter="commentCount"
+                          placeholder="إيه اللي عجبك؟ وإيه اللي محتاج يتحسّن؟">{{ mine.comment if mine else '' }}</textarea>
+                <div class="form-hint text-start" id="commentCount"></div>
+            </div>
+            <button class="btn btn-primary w-100" type="submit"><i class="fas fa-paper-plane"></i> إرسال التقييم</button>
+        </form>
+
+        <div>
+            <div class="card-x fb-summary">
+                <strong>{{ rating.average }}</strong>
+                {{ stars(rating.average|round|int) }}
+                <span>متوسط {{ rating.total }} تقييم</span>
+            </div>
+            <div class="card-x">
+                <div class="card-title-x"><h3><i class="far fa-comments"></i> آخر التقييمات</h3></div>
+                {% for r in reviews %}
+                    <div class="fb-review">
+                        {{ avatar(r.full_name, 'sm') }}
+                        <div><strong>{{ r.full_name }}</strong> {{ stars(r.rating) }}<p>{{ r.comment }}</p></div>
+                    </div>
+                {% else %}
+                    <p class="muted mb-0">كن أول واحد يقيّم!</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='feedback/feedback.js') }}"></script>{% endblock %}

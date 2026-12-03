@@ -1,0 +1,71 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import avatar, doctor_card with context %}
+{% block title %}{{ doctor.full_name }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='doctor_profile/doctor_profile.css') }}">{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+    <div class="container">
+        <a href="{{ url_for('department', department_id=doctor.department_id) if doctor.department_id else url_for('doctors') }}" class="back-link">
+            <i class="fas fa-arrow-right"></i> {{ doctor.department_name or 'كل الأطباء' }}
+        </a>
+
+        <div class="dp-grid">
+            <article class="dp-card card-x">
+                <div class="dp-cover"></div>
+                <div class="dp-head">
+                    {{ avatar(doctor.full_name, 'xl') }}
+                    <div class="dp-id">
+                        <h1>{{ doctor.full_name }}</h1>
+                        <p>{{ doctor.specialization }}</p>
+                        {% if doctor.department_name %}
+                            <a class="chip" href="{{ url_for('department', department_id=doctor.department_id) }}"><i class="fas {{ doctor.department_icon }}"></i> {{ doctor.department_name }}</a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="dp-facts">
+                    <div><i class="fas fa-stethoscope"></i><strong>{{ visits }}</strong><span>كشف تم</span></div>
+                    <div><i class="far fa-calendar-alt"></i><strong>السبت – الخميس</strong><span>أيام العيادة</span></div>
+                    <div><i class="far fa-clock"></i><strong>9 ص – 4 م</strong><span>مواعيد الكشف</span></div>
+                </div>
+                <h2 class="dp-sub">نبذة عن الطبيب</h2>
+                <p class="dp-bio">{{ doctor.bio or 'لا توجد نبذة حتى الآن.' }}</p>
+                <h2 class="dp-sub">بيانات التواصل</h2>
+                <div class="dp-contact">
+                    <span><i class="fas fa-phone-alt"></i> الحجز عن طريق الخط الساخن {{ HOSPITAL.hotline }}</span>
+                    <span><i class="fas fa-map-marker-alt"></i> {{ HOSPITAL.name }} — {{ HOSPITAL.branch }}</span>
+                </div>
+            </article>
+
+            <aside class="dp-book card-x">
+                <span class="dp-book-icon"><i class="far fa-calendar-plus"></i></span>
+                <h2>احجز كشف</h2>
+                {% if next_slot %}
+                    <p class="dp-next">أقرب ميعاد متاح</p>
+                    <div class="dp-next-slot">
+                        <strong>{{ next_slot.date|day_name }}</strong>
+                        <span>{{ next_slot.date|nice_date }} · {{ next_slot.time|time_label }}</span>
+                    </div>
+                {% else %}
+                    <p class="dp-next">مفيش مواعيد فاضية في الأسبوعين الجايين. كلّمنا على {{ HOSPITAL.hotline }}.</p>
+                {% endif %}
+                {% if not current_user or current_user.role == 'patient' %}
+                    <a href="{{ url_for('book', doctor_id=doctor.id, date=next_slot.date if next_slot else None) }}" class="btn btn-primary w-100 btn-lg">
+                        اختار ميعادك <i class="fas fa-arrow-left"></i>
+                    </a>
+                    {% if not current_user %}<p class="dp-note">هتحتاج تسجّل دخول أو تعمل حساب الأول.</p>{% endif %}
+                {% else %}
+                    <p class="dp-note">الحجز متاح لحسابات المرضى بس.</p>
+                {% endif %}
+            </aside>
+        </div>
+
+        {% if colleagues %}
+            <h2 class="block-title">أطباء تانيين في نفس القسم</h2>
+            <div class="doc-grid">{% for d in colleagues %}{{ doctor_card(d) }}{% endfor %}</div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='doctor_profile/doctor_profile.js') }}"></script>{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import avatar with context %}
+{% block title %}حجز موعد مع {{ doctor.full_name }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='book/book.css') }}">{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+    <div class="container">
+        <div class="flow-hint">
+            <span class="done"><i class="fas fa-check"></i> {{ doctor.department_name }}</span><i class="fas fa-chevron-left"></i>
+            <span class="done"><i class="fas fa-check"></i> {{ doctor.full_name }}</span><i class="fas fa-chevron-left"></i>
+            <span class="on">3. اختار الميعاد</span>
+        </div>
+
+        <div class="book-grid">
+            <form class="card-x book-form" method="post" action="{{ url_for('book', doctor_id=doctor.id) }}" id="bookForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="date" value="{{ chosen }}">
+
+                <h1 class="book-title"><i class="far fa-calendar-alt"></i> اختار اليوم</h1>
+                <div class="day-strip" role="list">
+                    {% for day in days %}
+                        {% set value = day.isoformat() %}
+                        <a role="listitem" href="{{ url_for('book', doctor_id=doctor.id, date=value) }}#times"
+                           class="day {{ 'active' if value == chosen }}" aria-current="{{ 'date' if value == chosen else 'false' }}">
+                            <small>{{ value|day_name }}</small>
+                            <strong>{{ day.day }}</strong>
+                            <small>{{ value|month_name }}</small>
+                        </a>
+                    {% endfor %}
+                </div>
+
+                <h2 class="book-title" id="times"><i class="far fa-clock"></i> المواعيد المتاحة يوم {{ chosen|day_name }} {{ chosen|nice_date }}</h2>
+                {% set free = slots|selectattr('free')|list %}
+                {% if free %}
+                    <div class="slots" data-field>
+                        {% for s in slots %}
+                            <input type="radio" name="time" id="slot{{ loop.index }}" value="{{ s.time }}"
+                                   {{ 'disabled' if not s.free }} {{ 'checked' if s.time == selected and s.free }} required
+                                   data-msg="اختار ميعاد من المواعيد المتاحة.">
+                            <label for="slot{{ loop.index }}" class="{{ 'taken' if not s.free }}" title="{{ 'محجوز أو فات' if not s.free else 'متاح' }}">{{ s.time|time_label }}</label>
+                        {% endfor %}
+                    </div>
+                    <div class="legend"><span><i class="lg lg-free"></i> متاح</span><span><i class="lg lg-taken"></i> محجوز / فات</span><span><i class="lg lg-on"></i> اختيارك</span></div>
+                {% else %}
+                    <div class="no-slots"><i class="far fa-calendar-times"></i> اليوم ده محجوز بالكامل. اختار يوم تاني من فوق.</div>
+                {% endif %}
+
+                <div class="mt-4">
+                    <label class="form-label" for="reason">سبب الزيارة <span class="opt">(اختياري)</span></label>
+                    <textarea class="form-control" id="reason" name="reason" rows="3" maxlength="300" data-counter="reasonCount"
+                              placeholder="مثلًا: صداع متكرر من أسبوع…">{{ reason }}</textarea>
+                    <div class="form-hint text-start" id="reasonCount"></div>
+                </div>
+
+                <button class="btn btn-primary btn-lg w-100 mt-3" type="submit" {{ 'disabled' if not free }}>
+                    <i class="fas fa-check-circle"></i> تأكيد الحجز
+                </button>
+            </form>
+
+            <aside class="card-x book-summary">
+                <div class="bs-doc">
+                    {{ avatar(doctor.full_name, 'lg') }}
+                    <div><strong>{{ doctor.full_name }}</strong><span>{{ doctor.specialization }}</span></div>
+                </div>
+                <ul class="bs-list">
+                    <li><i class="fas {{ doctor.department_icon or 'fa-hospital' }}"></i><span>القسم</span><strong>{{ doctor.department_name }}</strong></li>
+                    <li><i class="far fa-calendar"></i><span>اليوم</span><strong>{{ chosen|day_name }} {{ chosen|short_date }}</strong></li>
+                    <li><i class="far fa-clock"></i><span>الساعة</span><strong id="summaryTime">{{ selected|time_label if selected else '—' }}</strong></li>
+                    <li><i class="fas fa-map-marker-alt"></i><span>المكان</span><strong>{{ HOSPITAL.branch }}</strong></li>
+                </ul>
+                <p class="bs-note"><i class="fas fa-info-circle"></i> تقدر تلغي الحجز في أي وقت من «مواعيدي». احضر قبل ميعادك بـ 15 دقيقة.</p>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='book/book.js') }}"></script>{% endblock %}

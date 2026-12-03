@@ -1,0 +1,23 @@
+/* Feedback page */
+.fb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.fb-grid .card-x + .card-x { margin-top: 20px; }
+.fb-title { font-size: 1.2rem; text-align: center; }
+/* Stars are in reverse order (5→1) so "~" can light up the lower ones; flex-direction puts them back. */
+.star-input { display: flex; flex-direction: row-reverse; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.star-input input { position: absolute; opacity: 0; pointer-events: none; }
+.star-input label { font-size: 2.3rem; color: var(--border); cursor: pointer; transition: .15s; }
+.star-input label:hover, .star-input label:hover ~ label,
+.star-input input:checked ~ label { color: #F5B301; }
+.star-input label:hover { transform: scale(1.15); }
+.star-input input:focus-visible + label { outline: 2px solid var(--primary); border-radius: 6px; }
+.star-input .invalid-msg { width: 100%; text-align: center; order: -1; }
+.star-hint { text-align: center; color: var(--muted); font-size: .88rem; }
+.fb-summary { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; background: var(--grad-soft); }
+.fb-summary strong { font-family: var(--font-display); font-size: 3rem; line-height: 1; }
+.fb-summary .stars { font-size: 1.2rem; }
+.fb-summary span:last-child { color: var(--muted); }
+.fb-review { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.fb-review:last-child { border-bottom: 0; padding-bottom: 0; }
+.fb-review p { margin: 4px 0 0; color: var(--muted); font-size: .92rem; }
+.fb-review .stars { font-size: .8rem; margin-inline-start: 6px; }
+@media (max-width: 991px) { .fb-grid { grid-template-columns: 1fr; } }

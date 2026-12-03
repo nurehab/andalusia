@@ -1,0 +1,70 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, avatar, badge, empty with context %}
+{% block title %}الحجوزات{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='admin_appointments/admin_appointments.css') }}">{% endblock %}
+
+{% block content %}
+{{ page_head('الحجوزات', 'كل حجوزات المستشفى، وتقدر تحدّث حالة أي حجز.', 'fa-calendar-check') }}
+
+<section class="section-sm">
+    <div class="container">
+        <div class="card-x">
+            <form class="ap-filters" method="get">
+                <div class="pills">
+                    <a href="{{ url_for('admin_appointments', date=day or None, q=search or None) }}" class="{{ 'active' if not status }}">الكل</a>
+                    {% for key, label in APPOINTMENT_STATUSES.items() %}
+                        <a href="{{ url_for('admin_appointments', status=key, date=day or None, q=search or None) }}" class="{{ 'active' if status == key }}">{{ label }} <span class="n">{{ totals[key] }}</span></a>
+                    {% endfor %}
+                </div>
+                <input type="hidden" name="status" value="{{ status }}">
+                <div class="ap-fields">
+                    <input type="date" class="form-control" name="date" value="{{ day }}" aria-label="اليوم">
+                    <div class="input-icon"><i class="fas fa-search"></i><input type="search" class="form-control" name="q" value="{{ search }}" placeholder="مريض أو طبيب" aria-label="بحث"></div>
+                    <button class="btn btn-soft" type="submit">فلترة</button>
+                    {% if day or search or status %}<a class="btn btn-ghost" href="{{ url_for('admin_appointments') }}">مسح</a>{% endif %}
+                </div>
+            </form>
+
+            {% if appointments %}
+                <div class="table-wrap mt-3">
+                    <table class="table-x">
+                        <thead><tr><th>الميعاد</th><th>المريض</th><th>الطبيب</th><th>الحالة</th><th></th></tr></thead>
+                        <tbody>
+                            {% for a in appointments %}
+                                <tr>
+                                    <td><strong class="d-block">{{ a.appointment_time|time_label }}</strong><small class="muted">{{ a.appointment_date|day_name }} {{ a.appointment_date|nice_date }}</small></td>
+                                    <td><a class="person" href="{{ url_for('patient_file', patient_id=a.patient_id) }}">{{ avatar(a.patient_name, 'sm') }}<div><strong>{{ a.patient_name }}</strong><small>{{ a.patient_phone }}</small></div></a></td>
+                                    <td><strong class="d-block">{{ a.doctor_name }}</strong><small class="muted">{{ a.department_name }}</small></td>
+                                    <td>{{ badge('appointment', a.status) }}</td>
+                                    <td>
+                                        {% if a.status == 'booked' %}
+                                            <div class="row-actions">
+                                                <form method="post" action="{{ url_for('complete_appointment', appointment_id=a.id) }}"
+                                                      data-confirm="تسجيل حجز {{ a.patient_name }} على إنه تم الكشف؟" data-confirm-label="تم الكشف" data-confirm-style="btn-primary" data-confirm-notes="ملاحظات (اختياري)">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <input type="hidden" name="notes" value="">
+                                                    <input type="hidden" name="back" value="{{ request.full_path }}">
+                                                    <button class="btn btn-mint btn-sm btn-icon" type="submit" title="تم الكشف" aria-label="تم الكشف"><i class="fas fa-check"></i></button>
+                                                </form>
+                                                <form method="post" action="{{ url_for('cancel_appointment', appointment_id=a.id) }}" data-confirm="إلغاء حجز {{ a.patient_name }} مع {{ a.doctor_name }}؟" data-confirm-label="إلغاء الحجز">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <input type="hidden" name="back" value="{{ request.full_path }}">
+                                                    <button class="btn btn-danger-soft btn-sm btn-icon" type="submit" title="إلغاء" aria-label="إلغاء"><i class="fas fa-times"></i></button>
+                                                </form>
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                {{ empty('fa-calendar', 'مفيش حجوزات', 'مفيش حجوزات بالفلتر ده.') }}
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='admin_appointments/admin_appointments.js') }}"></script>{% endblock %}

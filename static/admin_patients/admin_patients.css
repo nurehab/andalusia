@@ -1,0 +1,9 @@
+/* Admin: patients */
+.search-inline { display: flex; gap: 8px; }
+.search-inline .input-icon { width: 280px; max-width: 100%; }
+a.person { color: var(--text); }
+a.person:hover strong { color: var(--primary); }
+@media (max-width: 575px) {
+    .search-inline { width: 100%; }
+    .search-inline .input-icon { flex: 1; width: auto; }
+}

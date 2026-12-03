@@ -1,0 +1,141 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import avatar, badge, empty with context %}
+{% block title %}ملف {{ patient.full_name }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='patient_file/patient_file.css') }}">{% endblock %}
+{% block content %}
+{% set is_doctor = current_user.role == 'doctor' %}
+<section class="section-sm">
+    <div class="container">
+        <a href="{{ url_for('doctor_dashboard') if is_doctor else url_for('admin_patients') }}" class="back-link"><i class="fas fa-arrow-right"></i> رجوع</a>
+
+        <div class="pt-head card-x">
+            {{ avatar(patient.full_name, 'xl') }}
+            <div class="pt-id">
+                <span class="pt-file">ملف رقم {{ '%05d'|format(patient.id) }}</span>
+                <h1>{{ patient.full_name }}</h1>
+                <div class="pt-facts">
+                    {% if patient.gender %}<span><i class="fas fa-venus-mars"></i> {{ GENDERS[patient.gender] }}</span>{% endif %}
+                    {% if patient.date_of_birth %}<span><i class="fas fa-birthday-cake"></i> {{ patient.date_of_birth|age }} سنة ({{ patient.date_of_birth|nice_date }})</span>{% endif %}
+                    <span><i class="fas fa-phone-alt"></i> <a href="tel:{{ patient.phone }}">{{ patient.phone }}</a></span>
+                    <span><i class="far fa-envelope"></i> <span dir="ltr">{{ patient.email }}</span></span>
+                </div>
+            </div>
+            <div class="pt-counts">
+                <div><strong>{{ appointments|selectattr('status', 'equalto', 'completed')|list|length }}</strong><span>زيارة</span></div>
+                <div><strong>{{ tests|length }}</strong><span>تحليل</span></div>
+                <div><strong>{{ operations|length }}</strong><span>عملية</span></div>
+            </div>
+        </div>
+
+        <div class="pt-grid">
+            {# ---------- Lab tests ---------- #}
+            <div class="card-x" id="tests">
+                <div class="card-title-x"><h2><i class="fas fa-vials"></i> التحاليل والأشعة</h2></div>
+                {% if is_doctor %}
+                    <form class="inline-add" method="post" action="{{ url_for('add_test', patient_id=patient.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input class="form-control" name="name" list="testNames" required minlength="2" maxlength="100" placeholder="اطلب تحليل أو أشعة… مثلًا CBC" aria-label="اسم التحليل">
+                        <datalist id="testNames">{% for t in common_tests %}<option value="{{ t }}">{% endfor %}</datalist>
+                        <button class="btn btn-primary" type="submit"><i class="fas fa-plus"></i> اطلب</button>
+                    </form>
+                {% endif %}
+                {% for t in tests %}
+                    {% set mine = current_user.role == 'admin' or t.doctor_id == current_user.id %}
+                    <div class="pt-item">
+                        <div class="pt-item-head">
+                            <strong>{{ t.name }}</strong> {{ badge('test', t.status) }}
+                            {% if mine %}
+                                <form class="ms-auto" method="post" action="{{ url_for('delete_test', test_id=t.id) }}" data-confirm="حذف طلب «{{ t.name }}»؟" data-confirm-label="حذف">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="back" value="{{ request.path }}#tests">
+                                    <button class="btn btn-icon btn-ghost btn-sm" type="submit" aria-label="حذف" title="حذف"><i class="far fa-trash-alt"></i></button>
+                                </form>
+                            {% endif %}
+                        </div>
+                        <small class="muted">طلبه {{ t.doctor_name or '—' }} · {{ t.created_at|nice_date }}</small>
+                        {% if t.status == 'ready' %}
+                            <div class="rec-note"><b>النتيجة:</b> {{ t.result }}</div>
+                        {% elif mine %}
+                            <form class="inline-add mt-2" method="post" action="{{ url_for('test_result', test_id=t.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="back" value="{{ request.path }}#tests">
+                                <input class="form-control" name="result" required maxlength="1000" placeholder="اكتب النتيجة…" aria-label="النتيجة">
+                                <button class="btn btn-mint" type="submit"><i class="fas fa-check"></i> حفظ</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <p class="muted mb-0">مفيش تحاليل مطلوبة للمريض ده.</p>
+                {% endfor %}
+            </div>
+
+            {# ---------- Operations ---------- #}
+            <div class="card-x" id="operations">
+                <div class="card-title-x"><h2><i class="fas fa-procedures"></i> العمليات</h2></div>
+                {% if is_doctor %}
+                    <details class="op-add">
+                        <summary class="btn btn-soft btn-sm"><i class="fas fa-plus"></i> جدولة عملية</summary>
+                        <form method="post" action="{{ url_for('add_operation', patient_id=patient.id) }}" class="row g-2 mt-2" data-validate>
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="col-12" data-field><input class="form-control" name="name" required minlength="3" maxlength="100" placeholder="اسم العملية" aria-label="اسم العملية"></div>
+                            <div class="col-6" data-field><input type="date" class="form-control" name="operation_date" required min="{{ today }}" aria-label="التاريخ"></div>
+                            <div class="col-6" data-field><input class="form-control" name="room" maxlength="40" placeholder="غرفة العمليات (اختياري)" aria-label="الغرفة"></div>
+                            <div class="col-12" data-field><textarea class="form-control" name="notes" rows="2" maxlength="500" placeholder="تعليمات للمريض (صيام، تحاليل قبل العملية…)" aria-label="ملاحظات"></textarea></div>
+                            <div class="col-12"><button class="btn btn-primary w-100" type="submit"><i class="far fa-calendar-plus"></i> جدولة</button></div>
+                        </form>
+                    </details>
+                {% endif %}
+                {% for o in operations %}
+                    <div class="pt-item">
+                        <div class="pt-item-head"><strong>{{ o.name }}</strong> {{ badge('operation', o.status) }}</div>
+                        <small class="muted"><i class="far fa-calendar"></i> {{ o.operation_date|nice_date }}{% if o.room %} · {{ o.room }}{% endif %} · {{ o.doctor_name or '—' }}</small>
+                        {% if o.notes %}<div class="rec-note">{{ o.notes }}</div>{% endif %}
+                        {% if o.status == 'scheduled' and (current_user.role == 'admin' or o.doctor_id == current_user.id) %}
+                            <div class="d-flex gap-2 mt-2">
+                                <form method="post" action="{{ url_for('operation_status', operation_id=o.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="status" value="done">
+                                    <input type="hidden" name="back" value="{{ request.path }}#operations">
+                                    <button class="btn btn-mint btn-sm" type="submit"><i class="fas fa-check"></i> تمت</button>
+                                </form>
+                                <form method="post" action="{{ url_for('operation_status', operation_id=o.id) }}" data-confirm="إلغاء عملية «{{ o.name }}»؟" data-confirm-label="إلغاء العملية">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="status" value="cancelled">
+                                    <input type="hidden" name="back" value="{{ request.path }}#operations">
+                                    <button class="btn btn-danger-soft btn-sm" type="submit"><i class="fas fa-times"></i> إلغاء</button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <p class="muted mb-0">مفيش عمليات للمريض ده.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        {# ---------- Visits ---------- #}
+        <div class="card-x" id="visits">
+            <div class="card-title-x"><h2><i class="fas fa-history"></i> سجل الحجوزات والزيارات</h2></div>
+            {% if appointments %}
+                <div class="rec-list">
+                    {% for a in appointments %}
+                        <div class="rec">
+                            <div class="rec-date"><small>{{ a.appointment_date|day_name }}</small><strong>{{ a.appointment_date|day_num }}</strong><small>{{ a.appointment_date|month_name }}</small></div>
+                            <div class="rec-body">
+                                <h4>{{ a.doctor_name }} {{ badge('appointment', a.status) }}</h4>
+                                <div class="rec-meta"><span><i class="far fa-clock"></i>{{ a.appointment_time|time_label }}</span><span><i class="fas fa-hospital"></i>{{ a.department_name }}</span></div>
+                                {% if a.reason %}<p><i class="far fa-comment-dots"></i> {{ a.reason }}</p>{% endif %}
+                            </div>
+                            {% if a.notes %}<div class="rec-note"><b>التشخيص:</b> {{ a.notes }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                {{ empty('fa-calendar', 'مفيش حجوزات', 'المريض ده لسه محجزش.') }}
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='patient_file/patient_file.js') }}"></script>{% endblock %}

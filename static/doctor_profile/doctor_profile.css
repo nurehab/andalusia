@@ -1,0 +1,44 @@
+/* Doctor profile */
+.dp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; margin-bottom: 40px; }
+.dp-grid .card-x + .card-x { margin-top: 0; }
+.dp-card { padding: 0 0 26px; overflow: hidden; }
+.dp-cover { height: 120px; background: var(--grad); position: relative; }
+.dp-cover::after {
+    content: ''; position: absolute; inset: 0; opacity: .25;
+    background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 18px 18px;
+}
+/* Only the avatar overlaps the cover; the name and specialization sit below it on the white card. */
+.dp-head { display: flex; gap: 20px; align-items: flex-start; padding: 16px 26px 0; position: relative; flex-wrap: wrap; }
+.dp-head .avatar { border: 5px solid var(--surface); box-shadow: var(--shadow); margin-top: -68px; }
+.dp-id { flex: 1; min-width: 200px; }
+.dp-id h1 { font-size: 1.7rem; margin: 0; }
+.dp-id p { color: var(--muted); margin: 0 0 8px; }
+.dp-id .chip { color: var(--primary); background: var(--primary-soft); }
+.dp-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 22px 26px 6px; }
+.dp-facts div { background: var(--surface-2); border-radius: var(--radius-sm); padding: 14px; display: flex; flex-direction: column; gap: 2px; }
+.dp-facts i { color: var(--mint); }
+.dp-facts strong { font-family: var(--font-display); font-size: 1rem; }
+.dp-facts span { color: var(--muted); font-size: .82rem; }
+.dp-sub { font-size: 1.05rem; padding: 0 26px; margin: 20px 0 8px; }
+.dp-bio { padding: 0 26px; color: var(--muted); margin: 0; }
+.dp-contact { padding: 0 26px; display: flex; flex-direction: column; gap: 6px; color: var(--muted); }
+.dp-contact i { color: var(--primary); width: 18px; }
+
+.dp-book { position: sticky; top: 140px; text-align: center; }
+.dp-book-icon { width: 60px; height: 60px; border-radius: 18px; background: var(--grad); color: #fff; display: inline-grid; place-items: center; font-size: 1.5rem; margin-bottom: 10px; }
+.dp-book h2 { font-size: 1.3rem; }
+.dp-next { color: var(--muted); margin-bottom: 6px; }
+.dp-next-slot { background: var(--mint-soft); color: var(--mint); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 16px; display: flex; flex-direction: column; }
+.dp-next-slot strong { font-family: var(--font-display); font-size: 1.2rem; }
+.dp-note { color: var(--muted); font-size: .85rem; margin: 10px 0 0; }
+.block-title { font-size: 1.25rem; margin-bottom: 18px; }
+@media (max-width: 991px) {
+    .dp-grid { grid-template-columns: 1fr; }
+    .dp-book { position: static; }
+}
+@media (max-width: 575px) {
+    .dp-facts { grid-template-columns: 1fr; padding: 18px 18px 0; gap: 8px; }
+    .dp-facts div { flex-direction: row; align-items: center; gap: 10px; padding: 10px 14px; }
+    .dp-facts span { margin-inline-start: auto; }
+    .dp-head, .dp-sub, .dp-bio, .dp-contact { padding-left: 18px; padding-right: 18px; }
+}

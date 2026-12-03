@@ -1,0 +1,45 @@
+{% extends 'layouts/base.html' %}
+{% block title %}تسجيل الدخول{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='login/login.css') }}">{% endblock %}
+
+{% block content %}
+<section class="auth">
+    <div class="container auth-grid">
+        <div class="auth-side">
+            <span class="auth-side-icon"><i class="fas fa-heartbeat"></i></span>
+            <h2>أهلاً بيك تاني في {{ HOSPITAL.short_name }}</h2>
+            <p>دخولك بيفتحلك مواعيدك وملفك الطبي ونتايج تحاليلك.</p>
+            <ul>
+                <li><i class="fas fa-user-injured"></i> <b>المريض:</b> يحجز ويتابع مواعيده وملفه</li>
+                <li><i class="fas fa-user-md"></i> <b>الطبيب:</b> يشوف كشوفاته ويطلب تحاليل وعمليات</li>
+                <li><i class="fas fa-user-shield"></i> <b>الإدارة:</b> تدير الأقسام والأطباء والحجوزات</li>
+            </ul>
+        </div>
+
+        <form class="card-x auth-card" method="post" data-validate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <h1>تسجيل الدخول</h1>
+            <p class="muted">اكتب بريدك الإلكتروني وكلمة المرور.</p>
+
+            <div class="mb-3" data-field>
+                <label class="form-label" for="email">البريد الإلكتروني</label>
+                <div class="input-icon">
+                    <i class="far fa-envelope"></i>
+                    <input type="email" class="form-control" id="email" name="email" value="{{ email }}" required autocomplete="email" dir="ltr" placeholder="name@example.com">
+                </div>
+            </div>
+            <div class="mb-4" data-field>
+                <label class="form-label" for="password">كلمة المرور</label>
+                <div class="pw-wrap">
+                    <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password">
+                    <button type="button" class="pw-toggle" data-toggle-password="password" aria-label="إظهار كلمة المرور"><i class="far fa-eye"></i></button>
+                </div>
+            </div>
+            <button class="btn btn-primary btn-lg w-100" type="submit"><i class="fas fa-sign-in-alt"></i> دخول</button>
+            <p class="auth-switch">معندكش حساب؟ <a href="{{ url_for('register') }}">اعمل حساب مريض جديد</a></p>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='login/login.js') }}"></script>{% endblock %}

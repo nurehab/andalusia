@@ -1,0 +1,205 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import doctor_card, stars, avatar with context %}
+{% block title %}رعاية طبية بلمسة إنسانية{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='landing/landing.css') }}">{% endblock %}
+
+{% block content %}
+{# ---------- Hero ---------- #}
+<section class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <span class="eyebrow"><i class="fas fa-plus-circle"></i> {{ HOSPITAL.name }} · {{ HOSPITAL.branch }}</span>
+            <h1>رعاية طبية <span class="grad-text">بلمسة إنسانية</span>،<br>واحجز كشفك من بيتك.</h1>
+            <p class="lead-x">اختار القسم، اختار الدكتور، واختار الميعاد اللي يناسبك — في أقل من دقيقة ومن غير طوابير. ملفك الطبي وتحاليلك ومواعيدك كلها في مكان واحد.</p>
+
+            <form class="hero-search" action="{{ url_for('doctors') }}" method="get" role="search">
+                <i class="fas fa-search"></i>
+                <input type="search" name="q" placeholder="ابحث باسم الدكتور أو التخصص… مثلًا: قلب" aria-label="ابحث عن طبيب أو تخصص">
+                <button class="btn btn-primary" type="submit">ابحث</button>
+            </form>
+
+            <div class="hero-actions">
+                <a href="{{ url_for('departments') if current_user else url_for('register') }}" class="btn btn-primary btn-lg">
+                    <i class="far fa-calendar-plus"></i> احجز كشفك الآن
+                </a>
+                <a href="tel:{{ HOSPITAL.hotline }}" class="btn btn-emergency btn-lg">
+                    <i class="fas fa-phone-alt"></i> طوارئ {{ HOSPITAL.hotline }}
+                </a>
+            </div>
+            <div class="hero-trust">
+                <span><i class="fas fa-check-circle"></i> تأكيد فوري للحجز</span>
+                <span><i class="fas fa-check-circle"></i> نتايج التحاليل أونلاين</span>
+                <span><i class="fas fa-check-circle"></i> طوارئ 24 ساعة</span>
+            </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+            <div class="hv-main">
+                <div class="hv-cross"><i class="fas fa-plus"></i></div>
+                <svg class="ecg" viewBox="0 0 400 120" preserveAspectRatio="none">
+                    <path d="M0 60 H110 L125 60 L135 30 L148 96 L162 14 L176 82 L186 60 H250 L262 48 L272 60 H400"/>
+                </svg>
+                <div class="hv-bpm"><i class="fas fa-heartbeat"></i> <strong>72</strong> نبضة/دقيقة</div>
+                <h3>صحتك أولًا</h3>
+                <p>{{ stats.doctors }} طبيب في {{ stats.departments }} قسم تحت أمرك</p>
+            </div>
+            <div class="hv-float hv-f1">
+                <span class="hv-ic i-mint"><i class="far fa-calendar-check"></i></span>
+                <div><small>حجزك اتأكد</small><strong>الخميس · 10:30 ص</strong></div>
+            </div>
+            <div class="hv-float hv-f2">
+                <span class="hv-ic i-amber"><i class="fas fa-vial"></i></span>
+                <div><small>نتيجة التحليل</small><strong>جاهزة في ملفك</strong></div>
+            </div>
+            <div class="hv-float hv-f3">
+                <div class="hv-avatars">
+                    {% for d in doctors[:3] %}{{ avatar(d.full_name, 'sm') }}{% endfor %}
+                </div>
+                <div><strong>{{ stats.doctors }}+ طبيب</strong><small>استشاريين وأخصائيين</small></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ---------- Stats ---------- #}
+<section class="container stats-strip">
+    <div class="stat-cell"><strong data-count="{{ stats.departments }}">{{ stats.departments }}</strong><span>قسم طبي</span></div>
+    <div class="stat-cell"><strong data-count="{{ stats.doctors }}">{{ stats.doctors }}</strong><span>طبيب واستشاري</span></div>
+    <div class="stat-cell"><strong data-count="{{ stats.patients }}">{{ stats.patients }}</strong><span>مريض مسجّل</span></div>
+    <div class="stat-cell"><strong>24/7</strong><span>طوارئ واستقبال</span></div>
+</section>
+
+{# ---------- Departments ---------- #}
+<section class="section" id="departments">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow"><i class="fas fa-hospital"></i> الأقسام الطبية</span>
+            <h2>كل التخصصات تحت سقف واحد</h2>
+            <p>من الباطنة والقلب للأطفال والأسنان — اختار القسم وشوف أطباءه واحجز على طول.</p>
+        </div>
+        <div class="dept-grid">
+            {% for d in departments[:8] %}
+                <a class="dept-tile" href="{{ url_for('department', department_id=d.id) }}">
+                    <span class="dept-icon"><i class="fas {{ d.icon }}"></i></span>
+                    <h3>{{ d.name }}</h3>
+                    <p>{{ d.description|truncate(80) }}</p>
+                    <span class="dept-foot"><span><i class="fas fa-user-md"></i> {{ d.doctors_count }} طبيب</span><i class="fas fa-arrow-left"></i></span>
+                </a>
+            {% endfor %}
+        </div>
+        {% if departments|length > 8 %}
+            <div class="text-center mt-4"><a href="{{ url_for('departments') }}" class="btn btn-ghost">كل الأقسام ({{ departments|length }}) <i class="fas fa-arrow-left"></i></a></div>
+        {% endif %}
+    </div>
+</section>
+
+{# ---------- How booking works (from the flowchart) ---------- #}
+<section class="section steps-section">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow"><i class="fas fa-route"></i> خطوات الحجز</span>
+            <h2>احجز كشفك في 4 خطوات</h2>
+            <p>ولو الميعاد اتحجز قبلك، هنقولك على طول وتختار ميعاد تاني.</p>
+        </div>
+        <ol class="steps">
+            <li><span class="step-n">1</span><i class="fas fa-user-plus"></i><h3>سجّل حسابك</h3><p>بإيميلك وكلمة مرور، مرة واحدة بس.</p></li>
+            <li><span class="step-n">2</span><i class="fas fa-hospital-alt"></i><h3>اختار القسم</h3><p>تصفّح الأقسام الطبية المتاحة.</p></li>
+            <li><span class="step-n">3</span><i class="fas fa-user-md"></i><h3>اختار الدكتور</h3><p>شوف تخصصه ونبذة عنه.</p></li>
+            <li><span class="step-n">4</span><i class="far fa-calendar-check"></i><h3>اختار الميعاد</h3><p>يوم وساعة فاضيين، وبيتأكد فورًا.</p></li>
+        </ol>
+    </div>
+</section>
+
+{# ---------- Doctors ---------- #}
+{% if doctors %}
+<section class="section">
+    <div class="container">
+        <div class="section-head-row">
+            <div>
+                <span class="eyebrow"><i class="fas fa-user-md"></i> نخبة من الأطباء</span>
+                <h2>أطباء بتثق فيهم</h2>
+            </div>
+            <a href="{{ url_for('doctors') }}" class="btn btn-ghost">كل الأطباء <i class="fas fa-arrow-left"></i></a>
+        </div>
+        <div class="doc-grid">
+            {% for d in doctors %}{{ doctor_card(d) }}{% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# ---------- Services ---------- #}
+<section class="section services">
+    <div class="container">
+        <div class="services-grid">
+            <div class="service s-er">
+                <i class="fas fa-ambulance"></i>
+                <h3>طوارئ 24 ساعة</h3>
+                <p>استقبال وإسعاف على مدار اليوم. اتصل على {{ HOSPITAL.hotline }}.</p>
+            </div>
+            <div class="service">
+                <i class="fas fa-procedures"></i>
+                <h3>العمليات الجراحية</h3>
+                <p>جدولة العمليات ومتابعة حالتها من ملفك الطبي.</p>
+            </div>
+            <div class="service">
+                <i class="fas fa-vials"></i>
+                <h3>التحاليل والأشعة</h3>
+                <p>الدكتور بيطلب التحليل، والنتيجة توصلك في ملفك أول ما تجهز.</p>
+            </div>
+            <div class="service">
+                <i class="fas fa-file-medical-alt"></i>
+                <h3>ملف طبي إلكتروني</h3>
+                <p>زياراتك وملاحظات الدكاترة وتحاليلك في مكان واحد.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ---------- Reviews ---------- #}
+{% if reviews %}
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow"><i class="fas fa-star"></i> آراء المرضى</span>
+            <h2>بيقولوا علينا إيه؟</h2>
+            <p>تقييم المرضى {{ rating.average }} من 5 ({{ rating.total }} تقييم)</p>
+        </div>
+        <div class="reviews">
+            {% for r in reviews %}
+                <figure class="review">
+                    {{ stars(r.rating) }}
+                    <blockquote>«{{ r.comment }}»</blockquote>
+                    <figcaption>{{ avatar(r.full_name, 'sm') }} {{ r.full_name }}</figcaption>
+                </figure>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# ---------- Location ---------- #}
+<section class="section location" id="location">
+    <div class="container">
+        <div class="location-card">
+            <div class="location-info">
+                <span class="eyebrow"><i class="fas fa-map-marker-alt"></i> موقعنا</span>
+                <h2>{{ HOSPITAL.name }}<br><span class="grad-text">{{ HOSPITAL.branch }}</span></h2>
+                <ul>
+                    <li><i class="fas fa-map-pin"></i> {{ HOSPITAL.address }}</li>
+                    <li><i class="fas fa-phone-alt"></i> الخط الساخن: <a href="tel:{{ HOSPITAL.hotline }}">{{ HOSPITAL.hotline }}</a></li>
+                    <li><i class="far fa-clock"></i> {{ HOSPITAL.clinic_hours }}</li>
+                    <li><i class="fas fa-ambulance"></i> الطوارئ شغالة 24 ساعة طول الأسبوع</li>
+                </ul>
+                <a href="{{ HOSPITAL.maps_url }}" target="_blank" rel="noopener" class="btn btn-primary"><i class="fas fa-directions"></i> افتح الاتجاهات على خرائط جوجل</a>
+            </div>
+            <div class="location-map">
+                <iframe src="{{ HOSPITAL.maps_embed }}" title="موقع {{ HOSPITAL.name }} على الخريطة" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='landing/landing.js') }}"></script>{% endblock %}

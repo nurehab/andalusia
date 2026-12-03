@@ -1,0 +1,20 @@
+/* Admin: departments */
+.adm-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+.adm-grid .card-x + .card-x { margin-top: 0; }
+.adm-form { position: sticky; top: 140px; scroll-margin-top: 150px; }
+.dept-rows { display: flex; flex-direction: column; gap: 10px; }
+.dept-row { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.dept-row.editing { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+.dept-row-icon { width: 46px; height: 46px; border-radius: 14px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-size: 1.15rem; flex-shrink: 0; }
+.dept-row-body { flex: 1; min-width: 0; }
+.dept-row-body p { color: var(--muted); font-size: .88rem; margin: 2px 0 6px; }
+.icon-pick { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.icon-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.icon-pick label { aspect-ratio: 1; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; color: var(--muted); transition: .15s; }
+.icon-pick label:hover { color: var(--primary); }
+.icon-pick input:checked + label { background: var(--grad); color: #fff; border-color: transparent; }
+.icon-pick input:focus-visible + label { box-shadow: 0 0 0 3px var(--primary-soft); }
+@media (max-width: 991px) {
+    .adm-grid { grid-template-columns: minmax(0, 1fr); }
+    .adm-form { position: static; order: -1; }
+}

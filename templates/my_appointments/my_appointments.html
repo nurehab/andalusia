@@ -1,0 +1,60 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, badge, empty with context %}
+{% block title %}مواعيدي{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='my_appointments/my_appointments.css') }}">{% endblock %}
+
+{% macro appointment_row(a, can_cancel) %}
+    <div class="rec {{ 'is-new' if a.id == new_id }} {{ 'is-off' if a.status == 'cancelled' }}" id="a{{ a.id }}">
+        <div class="rec-date"><small>{{ a.appointment_date|day_name }}</small><strong>{{ a.appointment_date|day_num }}</strong><small>{{ a.appointment_date|month_name }}</small></div>
+        <div class="rec-body">
+            <h4>{{ a.doctor_name }} {{ badge('appointment', a.status) }}</h4>
+            <p>{{ a.specialization }}</p>
+            <div class="rec-meta">
+                <span><i class="far fa-clock"></i>{{ a.appointment_time|time_label }}</span>
+                <span><i class="fas {{ a.department_icon or 'fa-hospital' }}"></i>{{ a.department_name }}</span>
+                {% if a.reason %}<span><i class="far fa-comment-dots"></i>{{ a.reason|truncate(60) }}</span>{% endif %}
+            </div>
+        </div>
+        {% if can_cancel %}
+            <div class="rec-actions">
+                <form method="post" action="{{ url_for('cancel_appointment', appointment_id=a.id) }}"
+                      data-confirm="هتلغي حجزك مع {{ a.doctor_name }} يوم {{ a.appointment_date|nice_date }} الساعة {{ a.appointment_time|time_label }}؟" data-confirm-label="إلغاء الحجز">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="back" value="{{ url_for('my_appointments') }}">
+                    <button class="btn btn-danger-soft btn-sm" type="submit"><i class="fas fa-times"></i> إلغاء</button>
+                </form>
+            </div>
+        {% endif %}
+        {% if a.status == 'completed' and a.notes %}
+            <div class="rec-note"><b><i class="fas fa-notes-medical"></i> ملاحظات الطبيب:</b> {{ a.notes }}</div>
+        {% endif %}
+    </div>
+{% endmacro %}
+
+{% block content %}
+{% call page_head('مواعيدي', 'حجوزاتك الجاية وسجل زياراتك.', 'fa-calendar-check') %}
+    <a href="{{ url_for('departments') }}" class="btn btn-primary"><i class="fas fa-plus"></i> حجز جديد</a>
+{% endcall %}
+
+<section class="section-sm">
+    <div class="container">
+        <div class="card-x">
+            <div class="card-title-x"><h2><i class="far fa-calendar-alt"></i> الحجوزات الجاية <span class="chip">{{ upcoming|length }}</span></h2></div>
+            {% if upcoming %}
+                <div class="rec-list">{% for a in upcoming %}{{ appointment_row(a, true) }}{% endfor %}</div>
+            {% else %}
+                {{ empty('fa-calendar-plus', 'مفيش حجوزات جاية', 'اختار القسم والدكتور واحجز ميعادك.', url_for('departments'), 'احجز موعد') }}
+            {% endif %}
+        </div>
+
+        {% if history %}
+            <div class="card-x">
+                <div class="card-title-x"><h2><i class="fas fa-history"></i> السجل</h2></div>
+                <div class="rec-list">{% for a in history %}{{ appointment_row(a, false) }}{% endfor %}</div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='my_appointments/my_appointments.js') }}"></script>{% endblock %}

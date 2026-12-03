@@ -1,0 +1,42 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, doctor_card, empty with context %}
+{% block title %}الأطباء{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='doctors/doctors.css') }}">{% endblock %}
+
+{% block content %}
+{{ page_head('ابحث عن طبيب', 'ابحث بالاسم أو التخصص، أو فلتر بالقسم.', 'fa-user-md') }}
+
+<section class="section-sm">
+    <div class="container">
+        <form class="doc-search card-x" method="get" action="{{ url_for('doctors') }}" role="search" id="doctorSearch">
+            <div class="input-icon flex-grow-1">
+                <i class="fas fa-search"></i>
+                <input type="search" class="form-control" name="q" value="{{ search }}" placeholder="اسم الدكتور أو التخصص أو القسم…" aria-label="بحث">
+            </div>
+            <select class="form-select" name="department" aria-label="القسم" data-autosubmit>
+                <option value="">كل الأقسام</option>
+                {% for d in departments %}
+                    <option value="{{ d.id }}" {{ 'selected' if department_id == d.id }}>{{ d.name }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> بحث</button>
+        </form>
+
+        <div class="dept-chips">
+            <a href="{{ url_for('doctors', q=search or None) }}" class="{{ 'active' if not department_id }}">الكل</a>
+            {% for d in departments %}
+                <a href="{{ url_for('doctors', department=d.id, q=search or None) }}" class="{{ 'active' if department_id == d.id }}"><i class="fas {{ d.icon }}"></i> {{ d.name }}</a>
+            {% endfor %}
+        </div>
+
+        <p class="result-count">{{ doctors|length }} طبيب{% if search %} لـ «{{ search }}»{% endif %}</p>
+        {% if doctors %}
+            <div class="doc-grid">{% for d in doctors %}{{ doctor_card(d) }}{% endfor %}</div>
+        {% else %}
+            <div class="card-x">{{ empty('fa-search', 'مفيش نتايج', 'جرّب كلمة تانية أو شيل الفلتر.', url_for('doctors'), 'عرض كل الأطباء') }}</div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='doctors/doctors.js') }}"></script>{% endblock %}

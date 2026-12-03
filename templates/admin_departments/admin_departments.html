@@ -1,0 +1,65 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, empty with context %}
+{% block title %}إدارة الأقسام{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='admin_departments/admin_departments.css') }}">{% endblock %}
+
+{% block content %}
+{{ page_head('الأقسام الطبية', 'إضافة وتعديل وحذف الأقسام اللي بتظهر للمرضى.', 'fa-hospital') }}
+
+<section class="section-sm">
+    <div class="container adm-grid">
+        <div class="card-x">
+            <div class="card-title-x"><h2><i class="fas fa-list"></i> الأقسام <span class="chip">{{ departments|length }}</span></h2></div>
+            {% if departments %}
+                <div class="dept-rows">
+                    {% for d in departments %}
+                        <div class="dept-row {{ 'editing' if editing and editing.id == d.id }}">
+                            <span class="dept-row-icon"><i class="fas {{ d.icon }}"></i></span>
+                            <div class="dept-row-body">
+                                <strong>{{ d.name }}</strong>
+                                <p>{{ d.description|truncate(90) }}</p>
+                                <span class="chip"><i class="fas fa-user-md"></i> {{ d.doctors_count }} طبيب</span>
+                            </div>
+                            <div class="row-actions">
+                                <a class="btn btn-soft btn-sm btn-icon" href="{{ url_for('admin_departments', edit=d.id) }}#form" title="تعديل" aria-label="تعديل"><i class="fas fa-pen"></i></a>
+                                <form method="post" action="{{ url_for('admin_department_delete', department_id=d.id) }}" data-confirm="حذف قسم «{{ d.name }}»؟{{ ' القسم فيه أطباء، لازم تنقلهم الأول.' if d.doctors_count }}" data-confirm-label="حذف">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="btn btn-danger-soft btn-sm btn-icon" type="submit" title="حذف" aria-label="حذف"><i class="far fa-trash-alt"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                {{ empty('fa-hospital', 'مفيش أقسام', 'ضيف أول قسم من الفورم.') }}
+            {% endif %}
+        </div>
+
+        <form class="card-x adm-form" id="form" method="post" data-validate
+              action="{{ url_for('admin_department_edit', department_id=editing.id) if editing else url_for('admin_departments') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="card-title-x"><h2><i class="fas {{ 'fa-pen' if editing else 'fa-plus' }}"></i> {{ 'تعديل القسم' if editing else 'إضافة قسم' }}</h2></div>
+            <div class="mb-3" data-field>
+                <label class="form-label" for="name">اسم القسم</label>
+                <input class="form-control" id="name" name="name" value="{{ form.name }}" required minlength="2" maxlength="60">
+            </div>
+            <div class="mb-3" data-field>
+                <label class="form-label" for="description">الوصف</label>
+                <textarea class="form-control" id="description" name="description" rows="4" required minlength="10" maxlength="400" data-counter="descCount">{{ form.description }}</textarea>
+                <div class="form-hint text-start" id="descCount"></div>
+            </div>
+            <span class="form-label d-block">الأيقونة</span>
+            <div class="icon-pick mb-3">
+                {% for cls, label in icons.items() %}
+                    <input type="radio" name="icon" id="ic{{ loop.index }}" value="{{ cls }}" {{ 'checked' if form.icon == cls }}>
+                    <label for="ic{{ loop.index }}" title="{{ label }}"><i class="fas {{ cls }}"></i></label>
+                {% endfor %}
+            </div>
+            <button class="btn btn-primary w-100" type="submit"><i class="fas fa-save"></i> {{ 'حفظ التعديلات' if editing else 'إضافة القسم' }}</button>
+            {% if editing %}<a href="{{ url_for('admin_departments') }}" class="btn btn-ghost w-100 mt-2">إلغاء التعديل</a>{% endif %}
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='admin_departments/admin_departments.js') }}"></script>{% endblock %}

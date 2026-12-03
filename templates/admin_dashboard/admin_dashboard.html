@@ -1,0 +1,97 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import avatar, badge, empty, stars with context %}
+{% block title %}لوحة التحكم{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='admin_dashboard/admin_dashboard.css') }}">{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+    <div class="container">
+        <div class="ad-head">
+            <div>
+                <span class="eyebrow"><i class="fas fa-user-shield"></i> لوحة التحكم</span>
+                <h1>نظرة عامة على المستشفى</h1>
+                <p class="muted mb-0">{{ today|day_name }} {{ today|nice_date }}</p>
+            </div>
+            <div class="ad-quick">
+                <a href="{{ url_for('admin_doctors') }}#form" class="btn btn-primary"><i class="fas fa-user-plus"></i> إضافة طبيب</a>
+                <a href="{{ url_for('admin_departments') }}#form" class="btn btn-ghost"><i class="fas fa-plus"></i> إضافة قسم</a>
+            </div>
+        </div>
+
+        <div class="stat-grid">
+            <a class="stat" href="{{ url_for('admin_patients') }}"><span class="stat-icon i-blue"><i class="fas fa-users"></i></span><div><strong>{{ stats.patients }}</strong><span>مريض مسجّل</span></div></a>
+            <a class="stat" href="{{ url_for('admin_doctors') }}"><span class="stat-icon i-mint"><i class="fas fa-user-md"></i></span><div><strong>{{ stats.doctors }}</strong><span>طبيب</span></div></a>
+            <a class="stat" href="{{ url_for('admin_departments') }}"><span class="stat-icon i-violet"><i class="fas fa-hospital"></i></span><div><strong>{{ stats.departments }}</strong><span>قسم طبي</span></div></a>
+            <a class="stat" href="{{ url_for('admin_appointments', date=today) }}"><span class="stat-icon i-coral"><i class="far fa-calendar-check"></i></span><div><strong>{{ stats.today }}</strong><span>حجز النهارده</span></div></a>
+        </div>
+        <div class="stat-grid mt-3">
+            <a class="stat" href="{{ url_for('admin_appointments', status='booked') }}"><span class="stat-icon i-blue"><i class="far fa-calendar-alt"></i></span><div><strong>{{ stats.booked }}</strong><span>حجوزات قادمة</span></div></a>
+            <a class="stat" href="{{ url_for('admin_medical') }}"><span class="stat-icon i-coral"><i class="fas fa-procedures"></i></span><div><strong>{{ stats.operations }}</strong><span>عمليات مجدولة</span></div></a>
+            <a class="stat" href="{{ url_for('admin_medical', tab='tests') }}"><span class="stat-icon i-amber"><i class="fas fa-vial"></i></span><div><strong>{{ stats.tests }}</strong><span>تحاليل قيد التنفيذ</span></div></a>
+            <a class="stat" href="{{ url_for('admin_feedback') }}"><span class="stat-icon i-amber"><i class="fas fa-star"></i></span><div><strong>{{ rating.average }}</strong><span>تقييم المرضى ({{ rating.total }})</span></div></a>
+        </div>
+
+        <div class="ad-grid">
+            <div class="card-x">
+                <div class="card-title-x">
+                    <h2><i class="far fa-calendar-check"></i> حجوزات النهارده</h2>
+                    <a href="{{ url_for('admin_appointments', date=today) }}" class="btn btn-ghost btn-sm">الكل</a>
+                </div>
+                {% if today_appointments %}
+                    <div class="rec-list">
+                        {% for a in today_appointments %}
+                            <div class="rec compact">
+                                <span class="time-pill">{{ a.appointment_time|time_label }}</span>
+                                <div class="rec-body">
+                                    <h4>{{ a.patient_name }}</h4>
+                                    <p>{{ a.doctor_name }} · {{ a.department_name }}</p>
+                                </div>
+                                {{ badge('appointment', a.status) }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ empty('fa-calendar-day', 'مفيش حجوزات النهارده', 'الحجوزات الجديدة هتظهر هنا.') }}
+                {% endif %}
+            </div>
+
+            <div class="card-x">
+                <div class="card-title-x"><h2><i class="fas fa-chart-bar"></i> الحجوزات حسب القسم</h2></div>
+                {% set top = (by_department|map(attribute='total')|max) if by_department else 0 %}
+                <div class="bars">
+                    {% for d in by_department %}
+                        <div class="bar-row">
+                            <span class="bar-label"><i class="fas {{ d.icon }}"></i> {{ d.name }}</span>
+                            <span class="bar"><span style="width: {{ (d.total / top * 100) if top else 0 }}%"></span></span>
+                            <strong>{{ d.total }}</strong>
+                        </div>
+                    {% else %}
+                        <p class="muted mb-0">لسه مفيش أقسام.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card-x">
+            <div class="card-title-x">
+                <h2><i class="fas fa-user-plus"></i> أحدث المرضى</h2>
+                <a href="{{ url_for('admin_patients') }}" class="btn btn-ghost btn-sm">كل المرضى</a>
+            </div>
+            {% if new_patients %}
+                <div class="np-grid">
+                    {% for p in new_patients %}
+                        <a class="np" href="{{ url_for('patient_file', patient_id=p.id) }}">
+                            {{ avatar(p.full_name, 'md') }}
+                            <div><strong>{{ p.full_name }}</strong><small>{{ p.created_at|nice_date }}</small></div>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="muted mb-0">لسه مفيش مرضى مسجلين.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='admin_dashboard/admin_dashboard.js') }}"></script>{% endblock %}

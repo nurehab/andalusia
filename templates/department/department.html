@@ -1,0 +1,49 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import doctor_card, empty with context %}
+{% block title %}{{ department.name }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='department/department.css') }}">{% endblock %}
+
+{% block content %}
+<section class="dept-hero">
+    <div class="container">
+        <a href="{{ url_for('departments') }}" class="back-link"><i class="fas fa-arrow-right"></i> كل الأقسام</a>
+        <div class="dept-hero-card">
+            <span class="dept-hero-icon"><i class="fas {{ department.icon }}"></i></span>
+            <div>
+                <span class="eyebrow">قسم</span>
+                <h1>{{ department.name }}</h1>
+                <p>{{ department.description }}</p>
+                <div class="dept-hero-meta">
+                    <span class="chip"><i class="fas fa-user-md"></i> {{ doctors|length }} طبيب</span>
+                    <span class="chip"><i class="far fa-clock"></i> {{ HOSPITAL.clinic_hours }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-sm">
+    <div class="container">
+        {% if current_user and current_user.role == 'patient' %}
+            <div class="flow-hint"><span class="done"><i class="fas fa-check"></i> {{ department.name }}</span><i class="fas fa-chevron-left"></i><span class="on">2. اختار الدكتور</span><i class="fas fa-chevron-left"></i><span>3. الميعاد</span></div>
+        {% endif %}
+        <h2 class="block-title">أطباء القسم</h2>
+        {% if doctors %}
+            <div class="doc-grid">{% for d in doctors %}{{ doctor_card(d) }}{% endfor %}</div>
+        {% else %}
+            <div class="card-x">{{ empty('fa-user-md', 'لسه مفيش أطباء في القسم ده', 'جرّب قسم تاني أو كلّمنا على الخط الساخن ' ~ HOSPITAL.hotline ~ '.') }}</div>
+        {% endif %}
+
+        {% if others %}
+            <h2 class="block-title mt-5">أقسام تانية</h2>
+            <div class="other-depts">
+                {% for o in others %}
+                    <a href="{{ url_for('department', department_id=o.id) }}"><i class="fas {{ o.icon }}"></i> {{ o.name }}</a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='department/department.js') }}"></script>{% endblock %}

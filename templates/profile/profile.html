@@ -1,0 +1,79 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, avatar with context %}
+{% block title %}حسابي{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='profile/profile.css') }}">{% endblock %}
+
+{% block content %}
+{{ page_head('حسابي', 'عدّل بياناتك أو غيّر كلمة المرور.', 'fa-user-cog') }}
+
+<section class="section-sm">
+    <div class="container pf-grid">
+        <aside class="card-x pf-side">
+            {{ avatar(current_user.full_name, 'xl') }}
+            <h2>{{ current_user.full_name }}</h2>
+            <span class="chip">{{ {'admin': 'مدير النظام', 'doctor': 'طبيب', 'patient': 'مريض'}[current_user.role] }}</span>
+            <ul>
+                <li><i class="far fa-envelope"></i> <span dir="ltr">{{ current_user.email }}</span></li>
+                <li><i class="fas fa-phone-alt"></i> {{ current_user.phone }}</li>
+                {% if current_user.specialization %}<li><i class="fas fa-stethoscope"></i> {{ current_user.specialization }}</li>{% endif %}
+                <li><i class="far fa-calendar"></i> عضو من {{ current_user.created_at|nice_date }}</li>
+            </ul>
+        </aside>
+
+        <form class="card-x" method="post" data-validate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="card-title-x"><h2><i class="far fa-id-card"></i> البيانات الشخصية</h2></div>
+            <div class="row g-3">
+                <div class="col-md-6" data-field>
+                    <label class="form-label" for="full_name">الاسم بالكامل</label>
+                    <input class="form-control" id="full_name" name="full_name" value="{{ form.full_name }}" required minlength="3" maxlength="80">
+                </div>
+                <div class="col-md-6" data-field>
+                    <label class="form-label" for="phone">رقم الموبايل</label>
+                    <input type="tel" class="form-control" id="phone" name="phone" value="{{ form.phone }}" required pattern="01[0-9]{9}" maxlength="11" dir="ltr" data-msg="رقم الموبايل 11 رقم ويبدأ بـ 01.">
+                </div>
+                {% if 'gender' in form %}
+                    <div class="col-md-6" data-field>
+                        <span class="form-label d-block">النوع</span>
+                        <div class="seg">
+                            <input type="radio" name="gender" id="g-male" value="male" required {{ 'checked' if form.gender == 'male' }}>
+                            <label for="g-male"><i class="fas fa-mars"></i> ذكر</label>
+                            <input type="radio" name="gender" id="g-female" value="female" {{ 'checked' if form.gender == 'female' }}>
+                            <label for="g-female"><i class="fas fa-venus"></i> أنثى</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6" data-field>
+                        <label class="form-label" for="date_of_birth">تاريخ الميلاد</label>
+                        <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" value="{{ form.date_of_birth }}" required min="1900-01-01" max="{{ today }}">
+                    </div>
+                {% endif %}
+                {% if 'bio' in form %}
+                    <div class="col-12" data-field>
+                        <label class="form-label" for="bio">نبذة عنك <span class="opt">(بتظهر للمرضى في صفحتك)</span></label>
+                        <textarea class="form-control" id="bio" name="bio" rows="3" maxlength="500">{{ form.bio }}</textarea>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="card-title-x mt-4"><h2><i class="fas fa-lock"></i> تغيير كلمة المرور <span class="opt">(اختياري)</span></h2></div>
+            <div class="row g-3">
+                <div class="col-md-4" data-field>
+                    <label class="form-label" for="current_password">كلمة المرور الحالية</label>
+                    <input type="password" class="form-control" id="current_password" name="current_password" autocomplete="current-password">
+                </div>
+                <div class="col-md-4" data-field>
+                    <label class="form-label" for="new_password">الجديدة</label>
+                    <input type="password" class="form-control" id="new_password" name="new_password" minlength="6" autocomplete="new-password" data-msg="6 حروف أو أرقام على الأقل.">
+                </div>
+                <div class="col-md-4" data-field>
+                    <label class="form-label" for="password_confirm">تأكيد الجديدة</label>
+                    <input type="password" class="form-control" id="password_confirm" name="password_confirm" autocomplete="new-password">
+                </div>
+            </div>
+            <button class="btn btn-primary mt-4" type="submit"><i class="fas fa-save"></i> حفظ التغييرات</button>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='profile/profile.js') }}"></script>{% endblock %}

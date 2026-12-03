@@ -1,0 +1,6 @@
+/* My appointments */
+.rec.is-new { border-color: var(--mint); box-shadow: 0 0 0 4px var(--mint-soft); animation: pop .6s ease; }
+.rec.is-off { opacity: .7; }
+.rec.is-off .rec-date { background: var(--surface-2); color: var(--muted); }
+.rec-body h4 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+@keyframes pop { 0% { transform: scale(.97); } 60% { transform: scale(1.01); } 100% { transform: none; } }

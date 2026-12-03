@@ -1,0 +1,10 @@
+/* Admin: appointments */
+.ap-filters { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; align-items: center; }
+.ap-fields { display: flex; gap: 8px; flex-wrap: wrap; }
+.ap-fields input[type=date] { width: 170px; }
+.ap-fields .input-icon { width: 200px; }
+a.person { color: var(--text); }
+a.person:hover strong { color: var(--primary); }
+@media (max-width: 575px) {
+    .ap-fields, .ap-fields input[type=date], .ap-fields .input-icon { width: 100%; }
+}

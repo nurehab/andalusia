@@ -1,0 +1,37 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, empty with context %}
+{% block title %}الأقسام الطبية{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='departments/departments.css') }}">{% endblock %}
+
+{% block content %}
+{{ page_head('الأقسام الطبية', 'اختار القسم اللي محتاجه عشان تشوف أطباءه وتحجز.', 'fa-hospital') }}
+
+<section class="section-sm">
+    <div class="container">
+        {% if current_user and current_user.role == 'patient' %}
+            <div class="flow-hint"><span class="on">1. القسم</span><i class="fas fa-chevron-left"></i><span>2. الدكتور</span><i class="fas fa-chevron-left"></i><span>3. الميعاد</span></div>
+        {% endif %}
+        <div class="dept-filter input-icon">
+            <i class="fas fa-search"></i>
+            <input type="search" class="form-control" id="deptFilter" placeholder="فلتر الأقسام بالاسم…" aria-label="فلتر الأقسام">
+        </div>
+        {% if departments %}
+            <div class="dept-grid" id="deptGrid">
+                {% for d in departments %}
+                    <a class="dept-tile" href="{{ url_for('department', department_id=d.id) }}" data-name="{{ d.name }} {{ d.description }}">
+                        <span class="dept-icon"><i class="fas {{ d.icon }}"></i></span>
+                        <h3>{{ d.name }}</h3>
+                        <p>{{ d.description }}</p>
+                        <span class="dept-foot"><span><i class="fas fa-user-md"></i> {{ d.doctors_count }} طبيب</span><i class="fas fa-arrow-left"></i></span>
+                    </a>
+                {% endfor %}
+            </div>
+            <p class="text-center muted mt-4" id="deptNone" hidden>مفيش قسم بالاسم ده.</p>
+        {% else %}
+            {{ empty('fa-hospital', 'لسه مفيش أقسام', 'الإدارة هتضيف الأقسام الطبية قريب.') }}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='departments/departments.js') }}"></script>{% endblock %}

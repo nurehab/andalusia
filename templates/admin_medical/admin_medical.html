@@ -1,0 +1,94 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, badge, empty with context %}
+{% block title %}العمليات والتحاليل{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='admin_medical/admin_medical.css') }}">{% endblock %}
+
+{% block content %}
+{{ page_head('العمليات والتحاليل', 'متابعة العمليات المجدولة وطلبات التحاليل والأشعة في كل الأقسام.', 'fa-vials') }}
+
+<section class="section-sm">
+    <div class="container">
+        <div class="card-x">
+            <div class="pills mb-3">
+                <a href="{{ url_for('admin_medical') }}" class="{{ 'active' if tab == 'operations' }}"><i class="fas fa-procedures"></i> العمليات <span class="n">{{ operations|length }}</span></a>
+                <a href="{{ url_for('admin_medical', tab='tests') }}" class="{{ 'active' if tab == 'tests' }}"><i class="fas fa-vial"></i> التحاليل والأشعة <span class="n">{{ tests|length }}</span></a>
+            </div>
+
+            {% if tab == 'operations' %}
+                {% if operations %}
+                    <div class="table-wrap">
+                        <table class="table-x">
+                            <thead><tr><th>العملية</th><th>المريض</th><th>الطبيب</th><th>التاريخ</th><th>الحالة</th><th></th></tr></thead>
+                            <tbody>
+                                {% for o in operations %}
+                                    <tr>
+                                        <td><strong class="d-block">{{ o.name }}</strong>{% if o.room %}<small class="muted">{{ o.room }}</small>{% endif %}</td>
+                                        <td><a href="{{ url_for('patient_file', patient_id=o.patient_id) }}#operations">{{ o.patient_name }}</a></td>
+                                        <td>{{ o.doctor_name or '—' }}</td>
+                                        <td>{{ o.operation_date|nice_date }}</td>
+                                        <td>{{ badge('operation', o.status) }}</td>
+                                        <td>
+                                            {% if o.status == 'scheduled' %}
+                                                <div class="row-actions">
+                                                    <form method="post" action="{{ url_for('operation_status', operation_id=o.id) }}">
+                                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                        <input type="hidden" name="status" value="done">
+                                                        <input type="hidden" name="back" value="{{ request.full_path }}">
+                                                        <button class="btn btn-mint btn-sm btn-icon" type="submit" title="تمت" aria-label="تمت"><i class="fas fa-check"></i></button>
+                                                    </form>
+                                                    <form method="post" action="{{ url_for('operation_status', operation_id=o.id) }}" data-confirm="إلغاء عملية «{{ o.name }}» للمريض {{ o.patient_name }}؟" data-confirm-label="إلغاء العملية">
+                                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                        <input type="hidden" name="status" value="cancelled">
+                                                        <input type="hidden" name="back" value="{{ request.full_path }}">
+                                                        <button class="btn btn-danger-soft btn-sm btn-icon" type="submit" title="إلغاء" aria-label="إلغاء"><i class="fas fa-times"></i></button>
+                                                    </form>
+                                                </div>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    {{ empty('fa-procedures', 'مفيش عمليات', 'الأطباء بيجدولوا العمليات من ملف المريض.') }}
+                {% endif %}
+            {% else %}
+                {% if tests %}
+                    <div class="table-wrap">
+                        <table class="table-x">
+                            <thead><tr><th>التحليل</th><th>المريض</th><th>طلبه</th><th>الحالة</th><th class="w-result">النتيجة</th></tr></thead>
+                            <tbody>
+                                {% for t in tests %}
+                                    <tr>
+                                        <td><strong class="d-block">{{ t.name }}</strong><small class="muted">{{ t.created_at|nice_date }}</small></td>
+                                        <td><a href="{{ url_for('patient_file', patient_id=t.patient_id) }}#tests">{{ t.patient_name }}</a></td>
+                                        <td>{{ t.doctor_name or '—' }}</td>
+                                        <td>{{ badge('test', t.status) }}</td>
+                                        <td>
+                                            {% if t.status == 'ready' %}
+                                                <span class="result-text">{{ t.result }}</span>
+                                            {% else %}
+                                                <form class="result-form" method="post" action="{{ url_for('test_result', test_id=t.id) }}">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <input type="hidden" name="back" value="{{ request.full_path }}">
+                                                    <input class="form-control form-control-sm" name="result" required maxlength="1000" placeholder="سجّل النتيجة…" aria-label="النتيجة">
+                                                    <button class="btn btn-mint btn-sm btn-icon" type="submit" title="حفظ" aria-label="حفظ"><i class="fas fa-check"></i></button>
+                                                </form>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    {{ empty('fa-vial', 'مفيش تحاليل', 'الأطباء بيطلبوا التحاليل من ملف المريض.') }}
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='admin_medical/admin_medical.js') }}"></script>{% endblock %}

@@ -1,0 +1,22 @@
+/* One department */
+.dept-hero { padding: 26px 0 0; }
+.dept-hero-card {
+    display: flex; gap: 24px; align-items: center; background: var(--grad); color: #fff; border-radius: 28px; padding: 32px;
+    position: relative; overflow: hidden; box-shadow: var(--shadow-lg);
+}
+.dept-hero-card::after { content: ''; position: absolute; width: 280px; height: 280px; border-radius: 50%; background: rgba(255, 255, 255, .1); left: -80px; bottom: -140px; }
+.dept-hero-icon { width: 96px; height: 96px; border-radius: 28px; background: rgba(255, 255, 255, .18); display: grid; place-items: center; font-size: 2.6rem; flex-shrink: 0; }
+.dept-hero-card h1 { color: #fff; font-size: clamp(1.5rem, 4vw, 2.2rem); margin: 0 0 6px; }
+.dept-hero-card p { opacity: .92; max-width: 640px; margin-bottom: 14px; }
+.dept-hero-card .eyebrow { background: rgba(255, 255, 255, .2); color: #fff; margin-bottom: 6px; }
+.dept-hero-meta { display: flex; gap: 8px; flex-wrap: wrap; position: relative; z-index: 1; }
+.dept-hero-meta .chip { background: rgba(255, 255, 255, .16); color: #fff; }
+.block-title { font-size: 1.25rem; margin-bottom: 18px; }
+.other-depts { display: flex; flex-wrap: wrap; gap: 10px; }
+.other-depts a { background: var(--surface); border: 1px solid var(--border); padding: 8px 16px; border-radius: 999px; color: var(--text); font-weight: 500; font-size: .92rem; }
+.other-depts a i { color: var(--primary); margin-inline-end: 6px; }
+.other-depts a:hover { border-color: var(--primary); color: var(--primary); }
+@media (max-width: 575px) {
+    .dept-hero-card { flex-direction: column; align-items: flex-start; padding: 24px; gap: 14px; }
+    .dept-hero-icon { width: 70px; height: 70px; font-size: 1.9rem; border-radius: 20px; }
+}

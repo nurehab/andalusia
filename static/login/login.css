@@ -1,0 +1,22 @@
+/* Login + register share this look (register.css adds a little). */
+.auth { padding: 40px 0 20px; }
+.auth-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 30px; align-items: center; max-width: 1000px; }
+.auth-side {
+    background: var(--grad); color: #fff; border-radius: 28px; padding: 36px; position: relative; overflow: hidden; box-shadow: var(--shadow-lg);
+}
+.auth-side::before { content: ''; position: absolute; width: 260px; height: 260px; border-radius: 50%; background: rgba(255, 255, 255, .1); top: -90px; left: -90px; }
+.auth-side-icon { width: 64px; height: 64px; border-radius: 20px; background: rgba(255, 255, 255, .2); display: grid; place-items: center; font-size: 1.7rem; margin-bottom: 18px; position: relative; }
+.auth-side h2 { color: #fff; font-size: 1.6rem; position: relative; }
+.auth-side p { opacity: .9; position: relative; }
+.auth-side ul { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-direction: column; gap: 12px; position: relative; }
+.auth-side li { background: rgba(255, 255, 255, .12); border-radius: 14px; padding: 10px 14px; font-size: .92rem; }
+.auth-side li i { width: 22px; }
+.auth-card { padding: 32px; }
+.auth-card h1 { font-size: 1.6rem; margin-bottom: 2px; }
+.auth-switch { text-align: center; margin: 18px 0 0; color: var(--muted); font-size: .92rem; }
+.auth-switch a { font-weight: 700; }
+@media (max-width: 991px) {
+    .auth-grid { grid-template-columns: 1fr; }
+    .auth-side { order: 2; }
+}
+@media (max-width: 575px) { .auth-card, .auth-side { padding: 22px; } }

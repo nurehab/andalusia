@@ -1,0 +1,6 @@
+/* Admin: doctors (layout from admin_departments.css) */
+.filter-box { width: 200px; }
+.filter-box .form-control { padding-top: 6px; padding-bottom: 6px; }
+.table-x tr.editing td { background: var(--primary-soft); }
+.no-dept { background: var(--amber-soft); color: var(--amber); padding: 10px 14px; border-radius: 10px; font-size: .9rem; }
+@media (max-width: 575px) { .filter-box { width: 100%; } }

@@ -1,0 +1,104 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import avatar, badge, empty with context %}
+{% block title %}لوحة الطبيب{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='doctor_dashboard/doctor_dashboard.css') }}">{% endblock %}
+
+{% block content %}
+<section class="section-sm">
+    <div class="container">
+        <div class="dd-hero">
+            {{ avatar(current_user.full_name, 'lg') }}
+            <div class="flex-grow-1">
+                <h1>{{ current_user.full_name }}</h1>
+                <p>{{ current_user.specialization }} · النهارده {{ today|nice_date }}</p>
+            </div>
+            <div class="dd-today"><strong>{{ counts.today }}</strong><span>كشف النهارده</span></div>
+        </div>
+
+        <div class="stat-grid mt-4">
+            <div class="stat"><span class="stat-icon i-blue"><i class="far fa-calendar-alt"></i></span><div><strong>{{ counts.upcoming }}</strong><span>حجوزات قادمة</span></div></div>
+            <div class="stat"><span class="stat-icon i-mint"><i class="fas fa-users"></i></span><div><strong>{{ patients_count }}</strong><span>مريض تابعته</span></div></div>
+            <div class="stat"><span class="stat-icon i-amber"><i class="fas fa-vial"></i></span><div><strong>{{ pending_tests|length }}</strong><span>تحاليل مستنية نتيجة</span></div></div>
+            <div class="stat"><span class="stat-icon i-coral"><i class="fas fa-procedures"></i></span><div><strong>{{ operations|length }}</strong><span>عمليات مجدولة</span></div></div>
+        </div>
+
+        <div class="dd-grid">
+            <div class="card-x">
+                <div class="card-title-x">
+                    <h2><i class="far fa-calendar-check"></i> الكشوفات</h2>
+                    <div class="pills">
+                        <a href="{{ url_for('doctor_dashboard', tab='today') }}" class="{{ 'active' if tab == 'today' }}">النهارده <span class="n">{{ counts.today }}</span></a>
+                        <a href="{{ url_for('doctor_dashboard', tab='upcoming') }}" class="{{ 'active' if tab == 'upcoming' }}">القادمة <span class="n">{{ counts.upcoming }}</span></a>
+                        <a href="{{ url_for('doctor_dashboard', tab='past') }}" class="{{ 'active' if tab == 'past' }}">السابقة <span class="n">{{ counts.past }}</span></a>
+                    </div>
+                </div>
+                {% if appointments %}
+                    <div class="rec-list">
+                        {% for a in appointments %}
+                            <div class="rec">
+                                <div class="rec-date"><small>{{ a.appointment_date|day_name }}</small><strong class="t">{{ a.appointment_time|time_label }}</strong></div>
+                                <div class="rec-body">
+                                    <h4><a href="{{ url_for('patient_file', patient_id=a.patient_id) }}">{{ a.patient_name }}</a> {{ badge('appointment', a.status) }}</h4>
+                                    <div class="rec-meta">
+                                        <span><i class="far fa-calendar"></i>{{ a.appointment_date|nice_date }}</span>
+                                        <span><i class="fas fa-phone-alt"></i>{{ a.patient_phone }}</span>
+                                    </div>
+                                    {% if a.reason %}<p><i class="far fa-comment-dots"></i> {{ a.reason }}</p>{% endif %}
+                                </div>
+                                <div class="rec-actions">
+                                    <a class="btn btn-soft btn-sm" href="{{ url_for('patient_file', patient_id=a.patient_id) }}"><i class="fas fa-file-medical"></i> الملف</a>
+                                    {% if a.status == 'booked' %}
+                                        <form method="post" action="{{ url_for('complete_appointment', appointment_id=a.id) }}"
+                                              data-confirm="تسجيل كشف {{ a.patient_name }} على إنه تم." data-confirm-label="تم الكشف" data-confirm-style="btn-primary"
+                                              data-confirm-notes="التشخيص والعلاج (هيظهر للمريض في ملفه)">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="notes" value="">
+                                            <input type="hidden" name="back" value="{{ request.full_path }}">
+                                            <button class="btn btn-mint btn-sm" type="submit"><i class="fas fa-check"></i> تم الكشف</button>
+                                        </form>
+                                        <form method="post" action="{{ url_for('cancel_appointment', appointment_id=a.id) }}" data-confirm="إلغاء حجز {{ a.patient_name }}؟" data-confirm-label="إلغاء الحجز">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="back" value="{{ request.full_path }}">
+                                            <button class="btn btn-danger-soft btn-sm btn-icon" type="submit" aria-label="إلغاء" title="إلغاء"><i class="fas fa-times"></i></button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                                {% if a.notes %}<div class="rec-note"><b>ملاحظاتك:</b> {{ a.notes }}</div>{% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ empty('fa-mug-hot', 'مفيش كشوفات هنا', 'استمتع بفنجان قهوة ☕') }}
+                {% endif %}
+            </div>
+
+            <aside>
+                <div class="card-x">
+                    <div class="card-title-x"><h3><i class="fas fa-procedures"></i> عملياتك الجاية</h3></div>
+                    {% for o in operations %}
+                        <a class="side-item" href="{{ url_for('patient_file', patient_id=o.patient_id) }}#operations">
+                            <span class="si-date">{{ o.operation_date|short_date }}</span>
+                            <div><strong>{{ o.name }}</strong><small>{{ o.patient_name }}{% if o.room %} · {{ o.room }}{% endif %}</small></div>
+                        </a>
+                    {% else %}
+                        <p class="muted mb-0">مفيش عمليات مجدولة.</p>
+                    {% endfor %}
+                </div>
+                <div class="card-x">
+                    <div class="card-title-x"><h3><i class="fas fa-vial"></i> تحاليل مستنية نتيجة</h3></div>
+                    {% for t in pending_tests %}
+                        <a class="side-item" href="{{ url_for('patient_file', patient_id=t.patient_id) }}#tests">
+                            <span class="si-date amber"><i class="fas fa-hourglass-half"></i></span>
+                            <div><strong>{{ t.name }}</strong><small>{{ t.patient_name }} · {{ t.created_at|short_date }}</small></div>
+                        </a>
+                    {% else %}
+                        <p class="muted mb-0">كل النتايج اتسجلت 👌</p>
+                    {% endfor %}
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='doctor_dashboard/doctor_dashboard.js') }}"></script>{% endblock %}

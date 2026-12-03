@@ -1,0 +1,58 @@
+{# Small reusable pieces of UI. Import with: {% from 'partials/ui.html' import avatar, badge, ... %} #}
+
+{% macro avatar(name, size='md') -%}
+    <span class="avatar avatar-{{ size }} tone-{{ (name|length) % 4 }}" aria-hidden="true">{{ name|initials }}</span>
+{%- endmacro %}
+
+{% macro badge(kind, status) -%}
+    {% set labels = {'appointment': APPOINTMENT_STATUSES, 'test': TEST_STATUSES, 'operation': OPERATION_STATUSES}[kind] %}
+    <span class="badge-s s-{{ status }}">{{ labels[status] }}</span>
+{%- endmacro %}
+
+{% macro stars(rating) -%}
+    <span class="stars" aria-label="{{ rating }} من 5">
+        {%- for n in range(1, 6) %}<i class="{{ 'fas' if n <= rating else 'far' }} fa-star"></i>{% endfor -%}
+    </span>
+{%- endmacro %}
+
+{% macro empty(icon, title, text, link=None, label=None) -%}
+    <div class="empty">
+        <span class="empty-icon"><i class="fas {{ icon }}"></i></span>
+        <h3>{{ title }}</h3>
+        <p>{{ text }}</p>
+        {% if link %}<a href="{{ link }}" class="btn btn-primary">{{ label }}</a>{% endif %}
+    </div>
+{%- endmacro %}
+
+{% macro doctor_card(doctor) -%}
+    <article class="doc-card">
+        <a class="doc-card-link" href="{{ url_for('doctor_profile', doctor_id=doctor.id) }}" aria-label="{{ doctor.full_name }}"></a>
+        <div class="doc-card-top">
+            {{ avatar(doctor.full_name, 'lg') }}
+            <span class="doc-dept"><i class="fas {{ doctor.department_icon or 'fa-hospital' }}"></i> {{ doctor.department_name or 'بدون قسم' }}</span>
+        </div>
+        <h3>{{ doctor.full_name }}</h3>
+        <p class="doc-spec">{{ doctor.specialization }}</p>
+        <div class="doc-card-foot">
+            <span class="doc-avail"><span class="dot"></span> متاح للحجز</span>
+            {% if not current_user or current_user.role == 'patient' %}
+                <a class="btn btn-primary btn-sm" href="{{ url_for('book', doctor_id=doctor.id) }}">احجز <i class="fas fa-arrow-left"></i></a>
+            {% endif %}
+        </div>
+    </article>
+{%- endmacro %}
+
+{% macro page_head(title, text, icon='fa-hospital') -%}
+    <section class="page-head">
+        <div class="container">
+            <div class="page-head-inner">
+                <span class="page-head-icon"><i class="fas {{ icon }}"></i></span>
+                <div>
+                    <h1>{{ title }}</h1>
+                    {% if text %}<p>{{ text }}</p>{% endif %}
+                </div>
+                {{ caller() if caller }}
+            </div>
+        </div>
+    </section>
+{%- endmacro %}

@@ -1,0 +1,64 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head with context %}
+{% block title %}من نحن{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='about/about.css') }}">{% endblock %}
+
+{% block content %}
+{{ page_head('من نحن', 'نظام مستشفى إلكتروني بيسهّل التعامل بين المريض والمستشفى.', 'fa-hospital-alt') }}
+
+<section class="section-sm">
+    <div class="container">
+        <div class="about-intro card-x">
+            <div>
+                <span class="eyebrow"><i class="fas fa-bullseye"></i> فكرة المشروع</span>
+                <h2>منصة واحدة تنظّم خدمات المستشفى</h2>
+                <p>يهدف نظام {{ HOSPITAL.name }} الإلكتروني إلى تنظيم وإدارة الخدمات الأساسية داخل المستشفى، وتسهيل وصول المرضى للمعلومات والخدمات الطبية. النظام بيعتمد على التكنولوجيا في تنظيم بيانات المرضى والأطباء والأقسام وإدارة المواعيد، وده بيوفّر الوقت والجهد ويقلل الأخطاء الإدارية ويحسّن جودة الخدمة.</p>
+                <p class="mb-0">وبنسعى نقدّم خدمة مجتمعية تساهم في تطوير منظومة الرعاية الصحية، من خلال نظام بسيط وسهل الاستخدام لكل الأعمار.</p>
+            </div>
+            <div class="about-badge">
+                <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="96" height="96">
+                <strong>{{ HOSPITAL.name }}</strong>
+                <span>{{ HOSPITAL.branch }}</span>
+                {% if rating.total %}<span class="about-rating"><i class="fas fa-star"></i> {{ rating.average }} من 5 · {{ rating.total }} تقييم</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="about-cols">
+            <div class="card-x">
+                <div class="card-title-x"><h2><i class="fas fa-exclamation-circle"></i> ليه عملنا النظام؟</h2></div>
+                <ul class="reason-list">
+                    <li><i class="fas fa-hourglass-half"></i><div><strong>إهدار الوقت</strong><p>وقت طويل في البحث عن بيانات المرضى والملفات الطبية.</p></div></li>
+                    <li><i class="far fa-calendar-times"></i><div><strong>صعوبة تنظيم المواعيد</strong><p>تنظيم مواعيد الكشف ومتابعة زيارات المرضى كان صعب.</p></div></li>
+                    <li><i class="fas fa-users"></i><div><strong>تكدّس المستشفيات</strong><p>زحمة بسبب عدم وجود نظام منظم لإدارة الخدمات.</p></div></li>
+                    <li><i class="fas fa-folder-open"></i><div><strong>ضعف تنظيم المعلومات</strong><p>بيانات الأطباء والأقسام والتخصصات محتاجة تنظيم.</p></div></li>
+                    <li><i class="fas fa-laptop-medical"></i><div><strong>الاستفادة من التكنولوجيا</strong><p>تطوير الخدمات الصحية وتسهيل تقديمها للمواطنين.</p></div></li>
+                </ul>
+            </div>
+            <div class="card-x">
+                <div class="card-title-x"><h2><i class="fas fa-flag-checkered"></i> أهدافنا</h2></div>
+                <div class="goal-grid">
+                    <div class="goal"><i class="fas fa-user-injured"></i><strong>تنظيم بيانات المرضى</strong><span>قاعدة بيانات إلكترونية لحفظ بياناتهم.</span></div>
+                    <div class="goal"><i class="fas fa-user-md"></i><strong>إدارة بيانات الأطباء</strong><span>تخصصاتهم ومعلومات التواصل.</span></div>
+                    <div class="goal"><i class="far fa-calendar-check"></i><strong>تنظيم المواعيد</strong><span>تسجيل وتنظيم مواعيد الكشف.</span></div>
+                    <div class="goal"><i class="fas fa-hospital"></i><strong>إدارة الأقسام</strong><span>معلومات عن الأقسام والتخصصات.</span></div>
+                    <div class="goal"><i class="fas fa-stopwatch"></i><strong>توفير الوقت والجهد</strong><span>إجراءات إدارية أسرع.</span></div>
+                    <div class="goal"><i class="fas fa-heart"></i><strong>خدمة صحية أفضل</strong><span>رعاية أكثر تنظيمًا وسهولة.</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-x contact-card">
+            <div>
+                <h2><i class="fas fa-headset"></i> محتاج مساعدة؟</h2>
+                <p>كلّمنا على الخط الساخن أو زورنا في {{ HOSPITAL.branch }}.</p>
+            </div>
+            <div class="contact-actions">
+                <a class="btn btn-emergency" href="tel:{{ HOSPITAL.hotline }}"><i class="fas fa-phone-alt"></i> {{ HOSPITAL.hotline }}</a>
+                <a class="btn btn-ghost" href="{{ HOSPITAL.maps_url }}" target="_blank" rel="noopener"><i class="fas fa-map-marker-alt"></i> الموقع على الخريطة</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='about/about.js') }}"></script>{% endblock %}

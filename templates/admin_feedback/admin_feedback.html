@@ -1,0 +1,44 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, avatar, stars, empty with context %}
+{% block title %}التقييمات{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='admin_feedback/admin_feedback.css') }}">{% endblock %}
+
+{% block content %}
+{{ page_head('تقييمات المرضى', 'آراء المرضى في النظام والخدمة.', 'fa-star') }}
+
+<section class="section-sm">
+    <div class="container af-grid">
+        <aside class="card-x af-summary">
+            <strong>{{ rating.average }}</strong>
+            {{ stars(rating.average|round|int) }}
+            <span class="muted">{{ rating.total }} تقييم</span>
+            <div class="af-bars">
+                {% for n in range(5, 0, -1) %}
+                    {% set total = star_counts[n] %}
+                    <div class="af-bar"><span>{{ n }} <i class="fas fa-star"></i></span><span class="bar"><span style="width: {{ (total / rating.total * 100) if rating.total else 0 }}%"></span></span><b>{{ total }}</b></div>
+                {% endfor %}
+            </div>
+        </aside>
+
+        <div class="card-x">
+            {% for r in reviews %}
+                <div class="af-review">
+                    {{ avatar(r.full_name, 'md') }}
+                    <div class="af-body">
+                        <div class="af-head"><strong>{{ r.full_name }}</strong>{{ stars(r.rating) }}<small class="muted">{{ r.created_at|nice_date }}</small></div>
+                        <p>{{ r.comment }}</p>
+                    </div>
+                    <form method="post" action="{{ url_for('admin_feedback_delete', feedback_id=r.id) }}" data-confirm="حذف تقييم {{ r.full_name }}؟" data-confirm-label="حذف">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-ghost btn-sm btn-icon" type="submit" title="حذف" aria-label="حذف"><i class="far fa-trash-alt"></i></button>
+                    </form>
+                </div>
+            {% else %}
+                {{ empty('fa-star', 'مفيش تقييمات لسه', 'المرضى بيقيّموا من صفحة «رأيك».') }}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='admin_feedback/admin_feedback.js') }}"></script>{% endblock %}

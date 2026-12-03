@@ -1,0 +1,100 @@
+{% extends 'layouts/base.html' %}
+{% from 'partials/ui.html' import page_head, badge, empty, avatar with context %}
+{% block title %}ملفي الطبي{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='my_file/my_file.css') }}">{% endblock %}
+
+{% block content %}
+{{ page_head('ملفي الطبي', 'تحاليلك وعملياتك وملاحظات الدكاترة في مكان واحد.', 'fa-file-medical') }}
+
+<section class="section-sm">
+    <div class="container">
+        <div class="mf-id card-x">
+            {{ avatar(current_user.full_name, 'lg') }}
+            <div class="mf-id-main">
+                <h2>{{ current_user.full_name }}</h2>
+                <div class="mf-facts">
+                    <span><i class="fas fa-hashtag"></i> رقم الملف {{ '%05d'|format(current_user.id) }}</span>
+                    {% if current_user.gender %}<span><i class="fas fa-venus-mars"></i> {{ GENDERS[current_user.gender] }}</span>{% endif %}
+                    {% if current_user.date_of_birth %}<span><i class="fas fa-birthday-cake"></i> {{ current_user.date_of_birth|age }} سنة</span>{% endif %}
+                    <span><i class="fas fa-phone-alt"></i> {{ current_user.phone }}</span>
+                </div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="printFile"><i class="fas fa-print"></i> طباعة</button>
+        </div>
+
+        <nav class="mf-tabs" aria-label="أقسام الملف">
+            <a href="#tests"><i class="fas fa-vials"></i> التحاليل والأشعة <span class="chip">{{ tests|length }}</span></a>
+            <a href="#operations"><i class="fas fa-procedures"></i> العمليات <span class="chip">{{ operations|length }}</span></a>
+            <a href="#visits"><i class="fas fa-stethoscope"></i> الزيارات <span class="chip">{{ visits|length }}</span></a>
+        </nav>
+
+        <div class="card-x" id="tests">
+            <div class="card-title-x"><h2><i class="fas fa-vials"></i> التحاليل والأشعة</h2></div>
+            {% if tests %}
+                <div class="test-grid">
+                    {% for t in tests %}
+                        <div class="test {{ 'ready' if t.status == 'ready' }}">
+                            <div class="test-head">
+                                <span class="test-ic"><i class="fas {{ 'fa-check' if t.status == 'ready' else 'fa-hourglass-half' }}"></i></span>
+                                <div><strong>{{ t.name }}</strong><small>طلبه {{ t.doctor_name or 'طبيب' }} · {{ t.created_at|nice_date }}</small></div>
+                                {{ badge('test', t.status) }}
+                            </div>
+                            {% if t.status == 'ready' %}
+                                <div class="test-result"><b>النتيجة:</b> {{ t.result }}<small>{{ t.result_at|nice_date }}</small></div>
+                            {% else %}
+                                <p class="test-wait">النتيجة هتظهر هنا أول ما تجهز.</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                {{ empty('fa-vial', 'مفيش تحاليل', 'لما الدكتور يطلبلك تحليل أو أشعة هيظهر هنا.') }}
+            {% endif %}
+        </div>
+
+        <div class="card-x" id="operations">
+            <div class="card-title-x"><h2><i class="fas fa-procedures"></i> العمليات</h2></div>
+            {% if operations %}
+                <div class="rec-list">
+                    {% for o in operations %}
+                        <div class="rec">
+                            <div class="rec-date op"><small>{{ o.operation_date|day_name }}</small><strong>{{ o.operation_date|day_num }}</strong><small>{{ o.operation_date|month_name }}</small></div>
+                            <div class="rec-body">
+                                <h4>{{ o.name }} {{ badge('operation', o.status) }}</h4>
+                                <div class="rec-meta">
+                                    <span><i class="fas fa-user-md"></i>{{ o.doctor_name or '—' }}</span>
+                                    <span><i class="far fa-calendar"></i>{{ o.operation_date|nice_date }}</span>
+                                    {% if o.room %}<span><i class="fas fa-door-open"></i>{{ o.room }}</span>{% endif %}
+                                </div>
+                            </div>
+                            {% if o.notes %}<div class="rec-note"><b>تعليمات:</b> {{ o.notes }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                {{ empty('fa-procedures', 'مفيش عمليات', 'ربنا يديك الصحة 🤍') }}
+            {% endif %}
+        </div>
+
+        <div class="card-x" id="visits">
+            <div class="card-title-x"><h2><i class="fas fa-stethoscope"></i> الزيارات وملاحظات الأطباء</h2></div>
+            {% if visits %}
+                <ol class="timeline">
+                    {% for v in visits %}
+                        <li>
+                            <span class="tl-dot"></span>
+                            <div class="tl-head"><strong>{{ v.doctor_name }}</strong><span>{{ v.department_name }} · {{ v.appointment_date|nice_date }}</span></div>
+                            {% if v.reason %}<p class="tl-reason"><i class="far fa-comment-dots"></i> {{ v.reason }}</p>{% endif %}
+                            <div class="rec-note">{{ v.notes or 'لم يكتب الطبيب ملاحظات.' }}</div>
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% else %}
+                {{ empty('fa-stethoscope', 'مفيش زيارات لسه', 'بعد كل كشف، ملاحظات الدكتور هتتسجل هنا.') }}
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='my_file/my_file.js') }}"></script>{% endblock %}

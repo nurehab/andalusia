@@ -1,0 +1,22 @@
+{% extends 'layouts/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='error/error.css') }}">{% endblock %}
+
+{% block content %}
+<section class="err">
+    <div class="container">
+        <div class="err-card">
+            <svg class="err-ecg" viewBox="0 0 400 80" aria-hidden="true"><path d="M0 40 H140 L155 40 L165 18 L178 64 L190 8 L202 52 L212 40 H400"/></svg>
+            <span class="err-code">{{ code }}</span>
+            <h1>{{ title }}</h1>
+            <p>{{ text }}</p>
+            <div class="err-actions">
+                <a href="{{ url_for('landing') }}" class="btn btn-primary"><i class="fas fa-home"></i> الصفحة الرئيسية</a>
+                <a href="tel:{{ HOSPITAL.hotline }}" class="btn btn-ghost"><i class="fas fa-phone-alt"></i> {{ HOSPITAL.hotline }}</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='error/error.js') }}"></script>{% endblock %}

@@ -1,0 +1,4 @@
+/* Admin: operations and lab tests */
+.w-result { width: 34%; }
+.result-form { display: flex; gap: 6px; min-width: 220px; }
+.result-text { font-size: .88rem; color: var(--muted); display: block; max-width: 320px; white-space: pre-line; }

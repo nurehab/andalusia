@@ -1,0 +1,17 @@
+/* Admin: feedback */
+.af-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+.af-grid .card-x + .card-x { margin-top: 0; }
+.af-summary { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.af-summary > strong { font-family: var(--font-display); font-size: 3rem; line-height: 1; }
+.af-bars { width: 100%; margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.af-bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 28px; gap: 8px; align-items: center; font-size: .85rem; }
+.af-bar i { color: #F5B301; font-size: .75rem; }
+.af-bar .bar { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.af-bar .bar span { display: block; height: 100%; background: #F5B301; border-radius: 999px; }
+.af-review { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.af-review:first-child { padding-top: 0; }
+.af-review:last-child { border-bottom: 0; padding-bottom: 0; }
+.af-body { flex: 1; min-width: 0; }
+.af-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.af-body p { margin: 4px 0 0; color: var(--muted); }
+@media (max-width: 991px) { .af-grid { grid-template-columns: 1fr; } }

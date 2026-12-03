@@ -1,0 +1,39 @@
+/* Patient medical file */
+.mf-id { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.mf-id-main { flex: 1; min-width: 220px; }
+.mf-id h2 { font-size: 1.3rem; margin: 0 0 6px; }
+.mf-facts { display: flex; gap: 8px 18px; flex-wrap: wrap; color: var(--muted); font-size: .9rem; }
+.mf-facts i { color: var(--primary); margin-inline-end: 4px; }
+.mf-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0; }
+.mf-tabs a { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 8px 16px; color: var(--text); font-weight: 600; font-size: .9rem; display: inline-flex; gap: 8px; align-items: center; }
+.mf-tabs a i { color: var(--primary); }
+.mf-tabs a:hover { border-color: var(--primary); }
+.card-x[id] { scroll-margin-top: 150px; }
+
+.test-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.test { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; background: var(--surface); border-inline-start: 4px solid var(--amber); }
+.test.ready { border-inline-start-color: var(--mint); }
+.test-head { display: flex; gap: 12px; align-items: flex-start; }
+.test-head > div { flex: 1; min-width: 0; }
+.test-head strong { display: block; }
+.test-head small { color: var(--muted); font-size: .8rem; }
+.test-ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--amber-soft); color: var(--amber); flex-shrink: 0; }
+.test.ready .test-ic { background: var(--mint-soft); color: var(--mint); }
+.test-result { margin-top: 10px; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-size: .92rem; white-space: pre-line; }
+.test-result small { display: block; color: var(--muted); font-size: .76rem; margin-top: 4px; }
+.test-wait { color: var(--muted); font-size: .85rem; margin: 10px 0 0; }
+.rec-date.op { background: var(--coral-soft); color: var(--coral); }
+
+.timeline { list-style: none; padding: 0; margin: 0; position: relative; }
+.timeline::before { content: ''; position: absolute; top: 6px; bottom: 6px; right: 7px; width: 2px; background: var(--border); }
+.timeline li { position: relative; padding: 0 30px 22px 0; }
+.timeline li:last-child { padding-bottom: 0; }
+.tl-dot { position: absolute; right: 0; top: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 4px solid var(--mint); }
+.tl-head { display: flex; gap: 6px 12px; flex-wrap: wrap; align-items: baseline; margin-bottom: 6px; }
+.tl-head span { color: var(--muted); font-size: .85rem; }
+.tl-reason { color: var(--muted); font-size: .88rem; margin: 0 0 6px; }
+
+@media print {
+    .topbar, .site-header, .site-footer, .mf-tabs, #printFile, .toasts { display: none !important; }
+    .card-x { box-shadow: none; break-inside: avoid; }
+}
